@@ -2,6 +2,10 @@
 
 This repository (`MemberJunction/bizapps-tasks-github`) implements the MemberJunction Open App for GitHub Issue & Pull Request Task subtypes (`__mj_BizAppsTasksGitHub`), repository & identity mapping, bidirectional sync, webhook ingestion, LLM planning-field inference, Chief of Staff GitHub skills, and Angular Explorer UI.
 
+## Repo Agent Skills
+
+- [`refresh-readme-screenshots`](.claude/skills/refresh-readme-screenshots/SKILL.md) (mirrored at [`.agents/skills/refresh-readme-screenshots/SKILL.md`](.agents/skills/refresh-readme-screenshots/SKILL.md)) — Seeds the public More Cheese / ICF showcase dataset (`pnpm run seed:showcase`) and deterministically refreshes all 6 HiDPI screenshots in `docs/images/readme/` (`pnpm run screenshots:refresh`). See [`docs/README_SCREENSHOTS_PLAYBOOK.md`](docs/README_SCREENSHOTS_PLAYBOOK.md).
+
 ## Package Architecture
 
 | Package | Path | Responsibility |
