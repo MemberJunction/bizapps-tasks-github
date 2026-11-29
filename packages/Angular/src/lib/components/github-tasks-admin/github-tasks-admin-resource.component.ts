@@ -26,6 +26,24 @@ import {
     MJRefreshButtonComponent,
     MJStatBadgeComponent,
 } from '@memberjunction/ng-ui-components';
+import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardFooterDirective,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJStatTileComponent,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+    MJSurfaceFooterDirective,
+    MJSurfaceHeaderDirective,
+} from '@memberjunction/ui-primitives-core/angular';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
 import { ResolvePersonIDForUser } from '@mj-biz-apps/common-entities';
 import {
     GitHubTasksEngineBase,
@@ -124,15 +142,30 @@ const IMPORT_RULE_OPTIONS: readonly { Value: GitHubRepositoryImportRule; Label: 
     imports: [
         FormsModule,
         SharedGenericModule,
+        MJBadgeComponent,
         MJButtonDirective,
+        MJCardBodyDirective,
+        MJCardComponent,
+        MJCardFooterDirective,
+        MJCardHeaderDirective,
         MJEmptyStateComponent,
         MJFilterChipComponent,
+        MJIconComponent,
         MJPageBodyComponent,
         MJPageHeaderComponent,
         MJPageLayoutComponent,
         MJPageSearchComponent,
         MJRefreshButtonComponent,
+        MJRowComponent,
+        MJRowContentDirective,
+        MJRowLeadingDirective,
+        MJRowTrailingDirective,
         MJStatBadgeComponent,
+        MJStatTileComponent,
+        MJSurfaceBodyDirective,
+        MJSurfaceComponent,
+        MJSurfaceFooterDirective,
+        MJSurfaceHeaderDirective,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './github-tasks-admin-resource.component.html',
@@ -1026,5 +1059,44 @@ export class GitHubTasksAdminResource extends BaseResourceComponent implements O
 
     public IsSameRepo(idA: string | null, idB: string): boolean {
         return Boolean(idA && UUIDsEqual(idA, idB));
+    }
+
+    public GetBannerTone(type: 'success' | 'error' | 'info'): PrimitiveTone {
+        return type;
+    }
+
+    public GetBannerIcon(type: 'success' | 'error' | 'info'): string {
+        switch (type) {
+            case 'success':
+                return 'check';
+            case 'error':
+                return 'alert-triangle';
+            default:
+                return 'info';
+        }
+    }
+
+    public GetIdentityLinkTone(status: IdentityMappingViewModel['LinkStatus']): PrimitiveTone {
+        switch (status) {
+            case 'Linked':
+                return 'success';
+            case 'Unlinked':
+                return 'warning';
+            default:
+                return 'error';
+        }
+    }
+
+    public GetWebhookStatusTone(tone: WebhookDeliveryRowViewModel['StatusTone']): PrimitiveTone {
+        return tone;
+    }
+
+    public OnStatTileFilterTracked(): void {
+        this.SwitchTab('repositories');
+        this.OnTrackingFilterChange(this.TrackingFilter === 'tracked' ? 'all' : 'tracked');
+    }
+
+    public OnStatTileOpenIdentity(): void {
+        this.SwitchTab('identity');
     }
 }

@@ -1,15 +1,32 @@
 @if (IsLoading) {
-    <div class="gh-badge-loading" role="status" aria-live="polite">
-        <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
+    <mj-surface
+        Level="sunken"
+        Padding="xs"
+        Radius="control"
+        class="gh-badge-loading"
+        role="status"
+        aria-live="polite">
+        <mj-icon Name="activity" Size="xs" Tone="neutral" [Decorative]="true" />
         <span>Loading GitHub metadata…</span>
-    </div>
+    </mj-surface>
 } @else if (LoadError) {
-    <div class="gh-badge-error" role="alert">
-        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    <mj-surface
+        Level="sunken"
+        Padding="xs"
+        Radius="control"
+        Tone="error"
+        class="gh-badge-error"
+        role="alert">
+        <mj-icon Name="alert-triangle" Size="xs" Tone="error" [Decorative]="true" />
         <span>{{ LoadError }}</span>
-    </div>
+    </mj-surface>
 } @else if (BadgeViewModel; as badge) {
-    <section class="gh-badge-card" aria-label="GitHub task synchronization details">
+    <mj-surface
+        Level="elevated"
+        Padding="sm"
+        Radius="surface"
+        class="gh-badge-card"
+        aria-label="GitHub task synchronization details">
         @if (badge.PullRequest; as pr) {
             <div class="gh-badge-row">
                 <span class="gh-badge-kind">
@@ -20,20 +37,24 @@
                     <strong>{{ pr.NumberLabel }}</strong>
                 </span>
 
-                <span
-                    class="gh-chip"
-                    [class.gh-chip-open]="pr.PRState === 'open' && !pr.IsDraft"
-                    [class.gh-chip-draft]="pr.PRState === 'open' && pr.IsDraft"
-                    [class.gh-chip-merged]="pr.PRState === 'merged'"
-                    [class.gh-chip-closed]="pr.PRState === 'closed'">
+                <mj-badge
+                    [Tone]="GetPullRequestStateTone(pr)"
+                    [Variant]="GetBadgeVariant('state')"
+                    [Size]="GetBadgeSize(false)"
+                    [Dot]="true"
+                    [Pill]="true">
                     {{ pr.StateLabel }}
-                </span>
+                </mj-badge>
 
                 @if (pr.BranchComparisonLabel) {
-                    <span class="gh-chip gh-chip-branch" title="Pull request source and base branches">
-                        <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                    <mj-badge
+                        Tone="neutral"
+                        [Variant]="GetBadgeVariant('label')"
+                        [Size]="GetBadgeSize(true)"
+                        class="gh-chip-branch"
+                        title="Pull request source and base branches">
                         <code>{{ pr.BranchComparisonLabel }}</code>
-                    </span>
+                    </mj-badge>
                 }
 
                 <span class="gh-diff-pill" title="Lines added and deleted in pull request diff">
@@ -46,39 +67,25 @@
                 </span>
 
                 @if (pr.ChecksStatusLabel) {
-                    <span
-                        class="gh-chip"
-                        [class.gh-chip-success]="pr.ChecksStatus === 'Passing'"
-                        [class.gh-chip-danger]="pr.ChecksStatus === 'Failing'"
-                        [class.gh-chip-warning]="pr.ChecksStatus === 'Pending'"
-                        [class.gh-chip-neutral]="pr.ChecksStatus === 'Neutral'">
-                        @switch (pr.ChecksStatus) {
-                            @case ('Passing') {
-                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                            }
-                            @case ('Failing') {
-                                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-                            }
-                            @case ('Pending') {
-                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
-                            }
-                            @default {
-                                <i class="fa-solid fa-circle-minus" aria-hidden="true"></i>
-                            }
-                        }
+                    <mj-badge
+                        [Tone]="GetChecksBadgeTone(pr.ChecksStatus)"
+                        [Variant]="GetBadgeVariant('meta')"
+                        [Size]="GetBadgeSize(false)"
+                        [Icon]="GetChecksIconName(pr.ChecksStatus)"
+                        [Pill]="true">
                         {{ pr.ChecksStatusLabel }}
-                    </span>
+                    </mj-badge>
                 }
 
                 @if (pr.ReviewDecisionLabel) {
-                    <span
-                        class="gh-chip"
-                        [class.gh-chip-success]="pr.ReviewDecision === 'APPROVED'"
-                        [class.gh-chip-danger]="pr.ReviewDecision === 'CHANGES_REQUESTED'"
-                        [class.gh-chip-warning]="pr.ReviewDecision === 'REVIEW_REQUIRED'">
-                        <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                    <mj-badge
+                        [Tone]="GetReviewBadgeTone(pr.ReviewDecision)"
+                        [Variant]="GetBadgeVariant('meta')"
+                        [Size]="GetBadgeSize(false)"
+                        Icon="user"
+                        [Pill]="true">
                         {{ pr.ReviewDecisionLabel }}
-                    </span>
+                    </mj-badge>
                 }
 
                 @if (pr.HtmlUrl) {
@@ -98,13 +105,21 @@
             @if (pr.Labels.length > 0 || pr.Milestone) {
                 <div class="gh-badge-labels">
                     @if (pr.Milestone) {
-                        <span class="gh-milestone-tag">
-                            <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+                        <mj-badge
+                            Tone="info"
+                            [Variant]="GetBadgeVariant('label')"
+                            [Size]="GetBadgeSize(true)"
+                            Icon="check">
                             {{ pr.Milestone }}
-                        </span>
+                        </mj-badge>
                     }
                     @for (lbl of pr.Labels; track lbl) {
-                        <span class="gh-label-pill">{{ lbl }}</span>
+                        <mj-badge
+                            Tone="neutral"
+                            [Variant]="GetBadgeVariant('meta')"
+                            [Size]="GetBadgeSize(true)">
+                            {{ lbl }}
+                        </mj-badge>
                     }
                 </div>
             }
@@ -120,13 +135,14 @@
                     <strong>{{ issue.NumberLabel }}</strong>
                 </span>
 
-                <span
-                    class="gh-chip"
-                    [class.gh-chip-open]="issue.IssueState === 'open'"
-                    [class.gh-chip-merged]="issue.IssueState === 'closed' && issue.StateReason !== 'not_planned' && issue.StateReason !== 'duplicate'"
-                    [class.gh-chip-closed]="issue.IssueState === 'closed' && (issue.StateReason === 'not_planned' || issue.StateReason === 'duplicate')">
+                <mj-badge
+                    [Tone]="GetIssueStateTone(issue)"
+                    [Variant]="GetBadgeVariant('state')"
+                    [Size]="GetBadgeSize(false)"
+                    [Dot]="true"
+                    [Pill]="true">
                     {{ issue.StateLabel }}
-                </span>
+                </mj-badge>
 
                 @if (issue.HtmlUrl) {
                     <a
@@ -145,13 +161,21 @@
             @if (issue.Labels.length > 0 || issue.Milestone) {
                 <div class="gh-badge-labels">
                     @if (issue.Milestone) {
-                        <span class="gh-milestone-tag">
-                            <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+                        <mj-badge
+                            Tone="info"
+                            [Variant]="GetBadgeVariant('label')"
+                            [Size]="GetBadgeSize(true)"
+                            Icon="check">
                             {{ issue.Milestone }}
-                        </span>
+                        </mj-badge>
                     }
                     @for (lbl of issue.Labels; track lbl) {
-                        <span class="gh-label-pill">{{ lbl }}</span>
+                        <mj-badge
+                            Tone="neutral"
+                            [Variant]="GetBadgeVariant('meta')"
+                            [Size]="GetBadgeSize(true)">
+                            {{ lbl }}
+                        </mj-badge>
                     }
                 </div>
             }
@@ -159,9 +183,9 @@
 
         @if (showOwnershipNotice) {
             <div class="gh-ownership-banner" role="note">
-                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                <mj-icon Name="info" Size="xs" Tone="neutral" [Decorative]="true" />
                 <span>{{ badge.PullOwnedFieldLockNotice }}</span>
             </div>
         }
-    </section>
+    </mj-surface>
 }

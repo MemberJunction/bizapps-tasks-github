@@ -1,6 +1,11 @@
 @if (Mode === 'strip') {
-    <section class="gh-strip" aria-label="Synced GitHub activity summary">
-        <div class="gh-strip-header">
+    <mj-surface
+        Level="sunken"
+        Padding="sm"
+        Radius="surface"
+        class="gh-strip"
+        aria-label="Synced GitHub activity summary">
+        <div mjSurfaceHeader class="gh-strip-header">
             <span class="gh-strip-label">
                 <i class="fa-brands fa-github" aria-hidden="true"></i>
                 <strong>Synced GitHub Activity</strong>
@@ -18,67 +23,84 @@
             }
         </div>
 
-        @if (IsLoading) {
-            <div class="gh-inline-state" role="status" aria-live="polite">
-                <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-                <span>Loading GitHub items…</span>
-            </div>
-        } @else if (LoadError) {
-            <div class="gh-inline-error" role="alert">
-                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                <span>{{ LoadError }}</span>
-            </div>
-        } @else if (StripItems.length === 0) {
-            <div class="gh-inline-state">{{ EmptyMessage }}</div>
-        } @else {
-            <div class="gh-strip-pills" role="list">
-                @for (item of StripItems; track TrackItem(item)) {
-                    <div
-                        class="gh-strip-pill"
-                        role="listitem"
-                        [attr.data-tone]="item.StateTone">
+        <div mjSurfaceBody class="gh-strip-body">
+            @if (IsLoading) {
+                <mj-row Density="xs" class="gh-inline-state" role="status" aria-live="polite">
+                    <span mjRowLeading>
+                        <mj-icon Name="activity" Size="xs" Tone="neutral" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent>Loading GitHub items…</span>
+                </mj-row>
+            } @else if (LoadError) {
+                <mj-row Density="xs" Tone="error" class="gh-inline-error" role="alert">
+                    <span mjRowLeading>
+                        <mj-icon Name="alert-triangle" Size="xs" Tone="error" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent>{{ LoadError }}</span>
+                </mj-row>
+            } @else if (StripItems.length === 0) {
+                <div class="gh-inline-state">{{ EmptyMessage }}</div>
+            } @else {
+                <div class="gh-strip-pills" role="list">
+                    @for (item of StripItems; track TrackItem(item)) {
+                        <div
+                            class="gh-strip-pill"
+                            role="listitem"
+                            [attr.data-tone]="item.StateTone">
+                            <button
+                                type="button"
+                                class="gh-strip-pill-trigger"
+                                [title]="item.NumberLabel + ' · ' + item.Title + ' (' + item.StateLabel + ')'"
+                                (click)="OnItemClick(item)">
+                                <mj-badge
+                                    [Tone]="MapWorkItemTone(item.StateTone)"
+                                    Variant="subtle"
+                                    Size="xs"
+                                    [Dot]="true"
+                                    [Pill]="true">
+                                    {{ item.NumberLabel }}
+                                </mj-badge>
+                                @if (item.Kind === 'PullRequest') {
+                                    <i class="fa-solid fa-code-pull-request gh-strip-pill-icon" aria-hidden="true"></i>
+                                } @else {
+                                    <i class="fa-regular fa-circle-dot gh-strip-pill-icon" aria-hidden="true"></i>
+                                }
+                                <span class="gh-strip-pill-title">{{ item.Title }}</span>
+                            </button>
+                            @if (item.HtmlURL) {
+                                <a
+                                    class="gh-strip-pill-ext"
+                                    [href]="item.HtmlURL"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    [attr.aria-label]="'Open ' + item.NumberLabel + ' on GitHub'"
+                                    (click)="$event.stopPropagation()">
+                                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                            }
+                        </div>
+                    }
+
+                    @if (HiddenStripCount > 0) {
                         <button
                             type="button"
-                            class="gh-strip-pill-trigger"
-                            [title]="item.NumberLabel + ' · ' + item.Title + ' (' + item.StateLabel + ')'"
-                            (click)="OnItemClick(item)">
-                            <span class="gh-strip-pill-dot" [attr.data-tone]="item.StateTone" aria-hidden="true"></span>
-                            @if (item.Kind === 'PullRequest') {
-                                <i class="fa-solid fa-code-pull-request gh-strip-pill-icon" aria-hidden="true"></i>
-                            } @else {
-                                <i class="fa-regular fa-circle-dot gh-strip-pill-icon" aria-hidden="true"></i>
-                            }
-                            <span class="gh-strip-pill-number">{{ item.NumberLabel }}</span>
-                            <span class="gh-strip-pill-title">{{ item.Title }}</span>
+                            class="gh-strip-more-pill"
+                            (click)="OnViewAllClick()">
+                            +{{ HiddenStripCount }} more
                         </button>
-                        @if (item.HtmlURL) {
-                            <a
-                                class="gh-strip-pill-ext"
-                                [href]="item.HtmlURL"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                [attr.aria-label]="'Open ' + item.NumberLabel + ' on GitHub'"
-                                (click)="$event.stopPropagation()">
-                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                            </a>
-                        }
-                    </div>
-                }
-
-                @if (HiddenStripCount > 0) {
-                    <button
-                        type="button"
-                        class="gh-strip-more-pill"
-                        (click)="OnViewAllClick()">
-                        +{{ HiddenStripCount }} more
-                    </button>
-                }
-            </div>
-        }
-    </section>
+                    }
+                </div>
+            }
+        </div>
+    </mj-surface>
 } @else {
-    <section class="gh-panel" [attr.aria-label]="Title">
-        <header class="gh-panel-header">
+    <mj-surface
+        Level="base"
+        Padding="md"
+        Radius="surface"
+        class="gh-panel"
+        [attr.aria-label]="Title">
+        <header mjSurfaceHeader class="gh-panel-header">
             <div class="gh-panel-heading-group">
                 <span class="gh-panel-icon" aria-hidden="true">
                     <i class="fa-brands fa-github"></i>
@@ -86,9 +108,14 @@
                 <div class="gh-panel-titles">
                     <div class="gh-panel-title-row">
                         <h3 class="gh-panel-title">{{ Title }}</h3>
-                        <span class="gh-count-pill" [attr.aria-label]="TotalCount + ' linked items'">
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="xs"
+                            [Pill]="true"
+                            [AriaLabel]="TotalCount + ' linked items'">
                             {{ TotalCount }}
-                        </span>
+                        </mj-badge>
                     </div>
                     @if (EffectiveRepositoryFullName) {
                         <div class="gh-panel-subtitle">
@@ -104,220 +131,252 @@
             </div>
         </header>
 
-        @if (ShowFilterTabs && TotalCount > 0) {
-            <div class="gh-filter-bar" role="tablist" aria-label="Filter GitHub work items">
-                <button
-                    type="button"
-                    role="tab"
-                    class="gh-filter-tab"
-                    [class.gh-filter-tab-active]="ActiveFilter === 'all'"
-                    [attr.aria-selected]="ActiveFilter === 'all'"
-                    (click)="SetFilter('all')">
-                    <span>All</span>
-                    <span class="gh-filter-count">{{ TotalCount }}</span>
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    class="gh-filter-tab"
-                    [class.gh-filter-tab-active]="ActiveFilter === 'prs'"
-                    [attr.aria-selected]="ActiveFilter === 'prs'"
-                    (click)="SetFilter('prs')">
-                    <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
-                    <span>PRs</span>
-                    <span class="gh-filter-count">{{ PullRequestCount }}</span>
-                </button>
-                <button
-                    type="button"
-                    role="tab"
-                    class="gh-filter-tab"
-                    [class.gh-filter-tab-active]="ActiveFilter === 'issues'"
-                    [attr.aria-selected]="ActiveFilter === 'issues'"
-                    (click)="SetFilter('issues')">
-                    <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
-                    <span>Issues</span>
-                    <span class="gh-filter-count">{{ IssueCount }}</span>
-                </button>
-            </div>
-        }
+        <div mjSurfaceBody class="gh-panel-body">
+            @if (ShowFilterTabs && TotalCount > 0) {
+                <div class="gh-filter-bar" role="tablist" aria-label="Filter GitHub work items">
+                    <button
+                        type="button"
+                        role="tab"
+                        class="gh-filter-tab"
+                        [class.gh-filter-tab-active]="ActiveFilter === 'all'"
+                        [attr.aria-selected]="ActiveFilter === 'all'"
+                        (click)="SetFilter('all')">
+                        <span>All</span>
+                        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ TotalCount }}</mj-badge>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        class="gh-filter-tab"
+                        [class.gh-filter-tab-active]="ActiveFilter === 'prs'"
+                        [attr.aria-selected]="ActiveFilter === 'prs'"
+                        (click)="SetFilter('prs')">
+                        <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
+                        <span>PRs</span>
+                        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ PullRequestCount }}</mj-badge>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        class="gh-filter-tab"
+                        [class.gh-filter-tab-active]="ActiveFilter === 'issues'"
+                        [attr.aria-selected]="ActiveFilter === 'issues'"
+                        (click)="SetFilter('issues')">
+                        <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
+                        <span>Issues</span>
+                        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ IssueCount }}</mj-badge>
+                    </button>
+                </div>
+            }
 
-        @if (ShowOwnershipNotice) {
-            <div class="gh-ownership-notice" role="note">
-                <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                <span>{{ OwnershipNoticeText }}</span>
-            </div>
-        }
+            @if (ShowOwnershipNotice) {
+                <mj-row Density="xs" Tone="neutral" class="gh-ownership-notice" role="note">
+                    <span mjRowLeading>
+                        <mj-icon Name="info" Size="xs" Tone="neutral" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent>{{ OwnershipNoticeText }}</span>
+                </mj-row>
+            }
 
-        @if (IsLoading) {
-            <div class="gh-panel-state" role="status" aria-live="polite">
-                <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-                <span>Loading synced GitHub pull requests and issues…</span>
-            </div>
-        } @else if (LoadError) {
-            <div class="gh-panel-error" role="alert">
-                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                <span>{{ LoadError }}</span>
-            </div>
-        } @else if (FilteredItems.length === 0) {
-            <div class="gh-panel-empty">
-                <i class="fa-brands fa-github gh-empty-icon" aria-hidden="true"></i>
-                <p class="gh-empty-text">{{ ActiveEmptyMessage }}</p>
-            </div>
-        } @else {
-            <div class="gh-card-list" role="list">
-                @for (item of FilteredItems; track TrackItem(item)) {
-                    <article
-                        class="gh-work-card"
-                        role="button"
-                        tabindex="0"
-                        [attr.data-kind]="item.Kind"
-                        [attr.data-tone]="item.StateTone"
-                        [attr.aria-label]="item.NumberLabel + ': ' + item.Title + ', ' + item.StateLabel"
-                        (click)="OnItemClick(item)"
-                        (keydown)="OnItemKeydown($event, item)">
-                        <div class="gh-card-top">
-                            <div class="gh-card-badges">
-                                <span class="gh-kind-id">
-                                    @if (item.Kind === 'PullRequest') {
-                                        <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
-                                    } @else {
-                                        <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
-                                    }
-                                    <strong>{{ item.NumberLabel }}</strong>
-                                </span>
+            @if (IsLoading) {
+                <mj-row Density="sm" class="gh-panel-state" role="status" aria-live="polite">
+                    <span mjRowLeading>
+                        <mj-icon Name="activity" Size="sm" Tone="neutral" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent>Loading synced GitHub pull requests and issues…</span>
+                </mj-row>
+            } @else if (LoadError) {
+                <mj-row Density="sm" Tone="error" class="gh-panel-error" role="alert">
+                    <span mjRowLeading>
+                        <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+                    </span>
+                    <span mjRowContent>{{ LoadError }}</span>
+                </mj-row>
+            } @else if (FilteredItems.length === 0) {
+                <mj-surface Level="sunken" Padding="md" Radius="surface" class="gh-panel-empty">
+                    <i class="fa-brands fa-github gh-empty-icon" aria-hidden="true"></i>
+                    <p class="gh-empty-text">{{ ActiveEmptyMessage }}</p>
+                </mj-surface>
+            } @else {
+                <div class="gh-card-list" role="list">
+                    @for (item of FilteredItems; track TrackItem(item)) {
+                        <mj-card
+                            Level="elevated"
+                            Elevation="sm"
+                            Padding="sm"
+                            Gap="xs"
+                            role="listitem"
+                            class="gh-work-card"
+                            [attr.data-kind]="item.Kind"
+                            [attr.data-tone]="item.StateTone">
+                            <div mjCardHeader class="gh-card-top">
+                                <mj-row Density="xs" class="gh-work-card-header-row">
+                                    <div mjRowLeading class="gh-card-badges">
+                                        <span class="gh-kind-id">
+                                            @if (item.Kind === 'PullRequest') {
+                                                <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
+                                            } @else {
+                                                <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
+                                            }
+                                            <strong>{{ item.NumberLabel }}</strong>
+                                        </span>
 
-                                <span class="gh-chip" [attr.data-tone]="item.StateTone">
-                                    {{ item.StateLabel }}
-                                </span>
+                                        <mj-badge
+                                            [Tone]="MapWorkItemTone(item.StateTone)"
+                                            Variant="subtle"
+                                            Size="xs"
+                                            [Dot]="true"
+                                            [Pill]="true">
+                                            {{ item.StateLabel }}
+                                        </mj-badge>
 
-                                @if (item.IsDraft && item.StateLabel !== 'Draft') {
-                                    <span class="gh-chip" data-tone="neutral">Draft</span>
-                                }
+                                        @if (item.IsDraft && item.StateLabel !== 'Draft') {
+                                            <mj-badge Tone="neutral" Variant="outline" Size="xs" [Pill]="true">
+                                                Draft
+                                            </mj-badge>
+                                        }
+                                    </div>
+
+                                    <div mjRowContent></div>
+
+                                    <div mjRowTrailing>
+                                        @if (item.HtmlURL) {
+                                            <a
+                                                class="gh-ext-link"
+                                                [href]="item.HtmlURL"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                [attr.aria-label]="'Open ' + item.NumberLabel + ' on GitHub'">
+                                                <span>GitHub</span>
+                                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </mj-row>
                             </div>
 
-                            @if (item.HtmlURL) {
-                                <a
-                                    class="gh-ext-link"
-                                    [href]="item.HtmlURL"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    [attr.aria-label]="'Open ' + item.NumberLabel + ' on GitHub'"
-                                    (click)="$event.stopPropagation()">
-                                    <span>GitHub</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                </a>
-                            }
-                        </div>
+                            <div mjCardBody class="gh-work-card-body">
+                                <h4 class="gh-card-title">
+                                    <button
+                                        type="button"
+                                        class="gh-card-title-btn"
+                                        [attr.aria-label]="item.NumberLabel + ': ' + item.Title + ', ' + item.StateLabel"
+                                        (click)="OnItemClick(item)">
+                                        {{ item.Title }}
+                                    </button>
+                                </h4>
 
-                        <h4 class="gh-card-title">{{ item.Title }}</h4>
+                                @if (
+                                    item.BranchComparisonLabel ||
+                                    (ShowDiffStats && item.DiffStatLabel) ||
+                                    item.ChecksStatusLabel ||
+                                    item.ReviewDecisionLabel
+                                ) {
+                                    <div class="gh-card-telemetry">
+                                        @if (item.BranchComparisonLabel) {
+                                            <mj-badge
+                                                Tone="neutral"
+                                                Variant="outline"
+                                                Size="xs"
+                                                class="gh-branch-pill"
+                                                title="Pull request source and base branches">
+                                                <code>{{ item.BranchComparisonLabel }}</code>
+                                            </mj-badge>
+                                        }
 
-                        @if (
-                            item.BranchComparisonLabel ||
-                            (ShowDiffStats && item.DiffStatLabel) ||
-                            item.ChecksStatusLabel ||
-                            item.ReviewDecisionLabel
-                        ) {
-                            <div class="gh-card-telemetry">
-                                @if (item.BranchComparisonLabel) {
-                                    <span class="gh-branch-pill" title="Pull request source and base branches">
-                                        <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
-                                        <code>{{ item.BranchComparisonLabel }}</code>
-                                    </span>
-                                }
-
-                                @if (ShowDiffStats && item.DiffStatLabel) {
-                                    <span class="gh-diff-pill" title="Lines added and deleted">
-                                        <span class="gh-diff-add">+{{ item.Additions ?? 0 }}</span>
-                                        <span class="gh-diff-sep">/</span>
-                                        <span class="gh-diff-del">-{{ item.Deletions ?? 0 }}</span>
-                                        @if (item.ChangedFiles != null) {
-                                            <span class="gh-diff-files">
-                                                ({{ item.ChangedFiles }} {{ item.ChangedFiles === 1 ? 'file' : 'files' }})
+                                        @if (ShowDiffStats && item.DiffStatLabel) {
+                                            <span class="gh-diff-pill" title="Lines added and deleted">
+                                                <span class="gh-diff-add">+{{ item.Additions ?? 0 }}</span>
+                                                <span class="gh-diff-sep">/</span>
+                                                <span class="gh-diff-del">-{{ item.Deletions ?? 0 }}</span>
+                                                @if (item.ChangedFiles != null) {
+                                                    <span class="gh-diff-files">
+                                                        ({{ item.ChangedFiles }} {{ item.ChangedFiles === 1 ? 'file' : 'files' }})
+                                                    </span>
+                                                }
                                             </span>
                                         }
-                                    </span>
-                                }
 
-                                @if (item.ChecksStatusLabel) {
-                                    <span class="gh-chip" [attr.data-tone]="item.ChecksTone ?? 'neutral'">
-                                        @switch (item.ChecksTone) {
-                                            @case ('success') {
-                                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                                            }
-                                            @case ('error') {
-                                                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-                                            }
-                                            @case ('warning') {
-                                                <i class="fa-solid fa-clock" aria-hidden="true"></i>
-                                            }
-                                            @default {
-                                                <i class="fa-solid fa-circle-minus" aria-hidden="true"></i>
-                                            }
+                                        @if (item.ChecksStatusLabel) {
+                                            <mj-badge
+                                                [Tone]="MapWorkItemTone(item.ChecksTone)"
+                                                Variant="subtle"
+                                                Size="xs"
+                                                [Icon]="GetChecksIconName(item.ChecksTone)"
+                                                [Pill]="true">
+                                                {{ item.ChecksStatusLabel }}
+                                            </mj-badge>
                                         }
-                                        <span>{{ item.ChecksStatusLabel }}</span>
-                                    </span>
+
+                                        @if (item.ReviewDecisionLabel) {
+                                            <mj-badge
+                                                [Tone]="MapWorkItemTone(item.ReviewTone)"
+                                                Variant="subtle"
+                                                Size="xs"
+                                                Icon="user"
+                                                [Pill]="true">
+                                                {{ item.ReviewDecisionLabel }}
+                                            </mj-badge>
+                                        }
+                                    </div>
                                 }
 
-                                @if (item.ReviewDecisionLabel) {
-                                    <span class="gh-chip" [attr.data-tone]="item.ReviewTone ?? 'neutral'">
-                                        <i class="fa-solid fa-user-check" aria-hidden="true"></i>
-                                        <span>{{ item.ReviewDecisionLabel }}</span>
-                                    </span>
+                                @if (item.Labels.length > 0 || item.MilestoneTitle) {
+                                    <div class="gh-card-labels">
+                                        @if (item.MilestoneTitle) {
+                                            <mj-badge Tone="info" Variant="outline" Size="xs" Icon="check">
+                                                {{ item.MilestoneTitle }}
+                                            </mj-badge>
+                                        }
+                                        @for (lbl of item.Labels; track lbl) {
+                                            <mj-badge Tone="neutral" Variant="subtle" Size="xs">
+                                                {{ lbl }}
+                                            </mj-badge>
+                                        }
+                                    </div>
                                 }
                             </div>
-                        }
 
-                        @if (item.Labels.length > 0 || item.MilestoneTitle) {
-                            <div class="gh-card-labels">
-                                @if (item.MilestoneTitle) {
-                                    <span class="gh-milestone-tag">
-                                        <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
-                                        <span>{{ item.MilestoneTitle }}</span>
-                                    </span>
-                                }
-                                @for (lbl of item.Labels; track lbl) {
-                                    <span class="gh-label-pill">{{ lbl }}</span>
-                                }
-                            </div>
-                        }
-
-                        @if (
-                            item.AuthorLogin ||
-                            item.AssigneeDisplay ||
-                            (item.RepositoryFullName && item.RepositoryFullName !== EffectiveRepositoryFullName) ||
-                            item.UpdatedAtDisplay
-                        ) {
-                            <footer class="gh-card-footer">
-                                <div class="gh-card-people">
-                                    @if (item.AuthorLogin) {
-                                        <span class="gh-meta-item" title="GitHub author">
-                                            <i class="fa-regular fa-user" aria-hidden="true"></i>
-                                            <span>&#64;{{ item.AuthorLogin }}</span>
-                                        </span>
-                                    }
-                                    @if (item.AssigneeDisplay) {
-                                        <span class="gh-meta-item" title="Assignee">
-                                            <i class="fa-solid fa-user-tag" aria-hidden="true"></i>
-                                            <span>{{ item.AssigneeDisplay }}</span>
-                                        </span>
-                                    }
-                                    @if (item.RepositoryFullName && item.RepositoryFullName !== EffectiveRepositoryFullName) {
-                                        <span class="gh-meta-item" title="Repository">
-                                            <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
-                                            <span>{{ item.RepositoryFullName }}</span>
-                                        </span>
-                                    }
+                            @if (
+                                item.AuthorLogin ||
+                                item.AssigneeDisplay ||
+                                (item.RepositoryFullName && item.RepositoryFullName !== EffectiveRepositoryFullName) ||
+                                item.UpdatedAtDisplay
+                            ) {
+                                <div mjCardFooter class="gh-card-footer">
+                                    <mj-row Density="xs" class="gh-work-card-footer-row">
+                                        <div mjRowContent class="gh-card-people">
+                                            @if (item.AuthorLogin) {
+                                                <span class="gh-meta-item" title="GitHub author">
+                                                    <mj-icon Name="user" Size="xs" Tone="neutral" [Decorative]="true" />
+                                                    <span>&#64;{{ item.AuthorLogin }}</span>
+                                                </span>
+                                            }
+                                            @if (item.AssigneeDisplay) {
+                                                <span class="gh-meta-item" title="Assignee">
+                                                    <i class="fa-solid fa-user-tag" aria-hidden="true"></i>
+                                                    <span>{{ item.AssigneeDisplay }}</span>
+                                                </span>
+                                            }
+                                            @if (item.RepositoryFullName && item.RepositoryFullName !== EffectiveRepositoryFullName) {
+                                                <span class="gh-meta-item" title="Repository">
+                                                    <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
+                                                    <span>{{ item.RepositoryFullName }}</span>
+                                                </span>
+                                            }
+                                        </div>
+                                        @if (item.UpdatedAtDisplay) {
+                                            <span mjRowTrailing class="gh-meta-time" [title]="'Updated ' + item.UpdatedAtDisplay">
+                                                {{ item.UpdatedAtDisplay }}
+                                            </span>
+                                        }
+                                    </mj-row>
                                 </div>
-                                @if (item.UpdatedAtDisplay) {
-                                    <span class="gh-meta-time" [title]="'Updated ' + item.UpdatedAtDisplay">
-                                        {{ item.UpdatedAtDisplay }}
-                                    </span>
-                                }
-                            </footer>
-                        }
-                    </article>
-                }
-            </div>
-        }
-    </section>
+                            }
+                        </mj-card>
+                    }
+                </div>
+            }
+        </div>
+    </mj-surface>
 }
