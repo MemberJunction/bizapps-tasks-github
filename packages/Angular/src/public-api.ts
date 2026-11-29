@@ -49,3 +49,8 @@ export * from './lib/tasks-github-ui.helpers.js';
 export * from './lib/components/github-tasks-admin/github-tasks-admin-resource.component.js';
 export * from './lib/components/github-task-detail-badge/github-task-detail-badge.component.js';
 export * from './lib/components/github-work-panel/github-work-panel.component.js';
+
+// Pluggable Dashboard Widgets
+export * from './lib/widgets/tasks-github-widget-base.js';
+export * from './lib/widgets/github-sync-health-widget/github-sync-health-widget.component.js';
+export * from './lib/widgets/github-linked-work-widget/github-linked-work-widget.component.js';

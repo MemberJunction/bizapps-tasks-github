@@ -1,0 +1,169 @@
+<mj-surface
+  class="ghsh-surface"
+  [class.ghsh-compact]="IsCompactSurface"
+  Level="base"
+  [Padding]="IsCompactSurface ? 'sm' : 'md'"
+  Radius="surface"
+  [attr.data-surface]="surface"
+  [attr.data-size]="sizeClass"
+  aria-label="GitHub Sync Health">
+  <header mjSurfaceHeader class="ghsh-header">
+    <div class="ghsh-title-group">
+      <div class="ghsh-title-row">
+        <i class="fa-brands fa-github ghsh-brand-icon" aria-hidden="true"></i>
+        <h3 class="ghsh-title">GitHub Sync Health</h3>
+      </div>
+      @if (!IsCompactSurface) {
+        <span class="ghsh-subtitle">Tracked repositories, mirror vs. REST transport &amp; webhooks</span>
+      }
+    </div>
+    <div class="ghsh-header-actions">
+      <mj-badge
+        [Tone]="Summary.OverallHealthTone"
+        Variant="subtle"
+        [Size]="IsCompactSurface ? 'xs' : 'sm'"
+        [Dot]="true"
+        [Pill]="true"
+        [AriaLabel]="'Overall sync health: ' + Summary.OverallHealthLabel">
+        {{ Summary.OverallHealthLabel }}
+      </mj-badge>
+      <button
+        type="button"
+        class="ghsh-refresh-btn"
+        [disabled]="IsLoading"
+        (click)="loadContent()"
+        aria-label="Refresh GitHub Sync Health"
+        title="Refresh">
+        <i class="fa-solid fa-rotate" [class.fa-spin]="IsLoading" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <div mjSurfaceBody class="ghsh-body">
+    <div class="ghsh-kpi-grid">
+      <mj-stat-tile
+        class="ghsh-kpi-tile"
+        Label="Tracked Repos"
+        [Value]="Summary.TrackedRepositoryCount"
+        IconName="activity"
+        [IconTone]="Summary.TrackedRepositoryCount > 0 ? 'info' : 'neutral'"
+        [Tone]="Summary.TrackedRepositoryCount > 0 ? 'neutral' : 'warning'"
+        Size="sm"
+        Level="elevated"
+        Elevation="sm"
+        [Interactive]="true"
+        [BadgeText]="Summary.TotalRepositoryCount + ' total'"
+        BadgeTone="neutral"
+        BadgeVariant="subtle"
+        (AfterActivate)="OnOpenSyncConsole('repositories')" />
+      <mj-stat-tile
+        class="ghsh-kpi-tile"
+        Label="Connector / REST"
+        [Value]="Summary.ConnectorMirrorCount + ' / ' + Summary.GitHubRestCount"
+        [IconName]="Summary.ConnectorMirrorCount > 0 ? 'check' : 'info'"
+        [IconTone]="Summary.SyncModeTone"
+        [Tone]="Summary.SyncModeTone"
+        Size="sm"
+        Level="elevated"
+        Elevation="sm"
+        [BadgeText]="Summary.SyncModeSummary"
+        [BadgeTone]="Summary.SyncModeTone"
+        BadgeVariant="outline" />
+      <mj-stat-tile
+        class="ghsh-kpi-tile"
+        Label="Webhook Health"
+        [Value]="Summary.WebhookHealthStatus"
+        [IconName]="GetWebhookIconName(Summary.WebhookHealthStatus)"
+        [IconTone]="Summary.WebhookHealthTone"
+        [Tone]="Summary.WebhookHealthTone"
+        Size="sm"
+        Level="elevated"
+        Elevation="sm"
+        [Interactive]="true"
+        [BadgeText]="
+          Summary.WebhookRecentCount > 0
+            ? Summary.WebhookSuccessCount + '/' + Summary.WebhookRecentCount + ' ok'
+            : 'No deliveries'
+        "
+        [BadgeTone]="Summary.WebhookHealthTone"
+        BadgeVariant="subtle"
+        (AfterActivate)="OnOpenSyncConsole('webhooks')" />
+    </div>
+
+    @if (IsLoading) {
+      <mj-card class="ghsh-state-card" Level="sunken" Padding="sm" Gap="xs">
+        <div class="ghsh-skeleton-row"></div>
+        <div class="ghsh-skeleton-row"></div>
+      </mj-card>
+    } @else if (ErrorMessage) {
+      <mj-card class="ghsh-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+        <mj-row Density="sm">
+          <span mjRowLeading aria-hidden="true">
+            <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+          </span>
+          <span mjRowContent class="ghsh-state-text">{{ ErrorMessage }}</span>
+          <span mjRowTrailing>
+            <mj-badge Tone="error" Variant="subtle" Size="xs" [Pill]="true">Error</mj-badge>
+          </span>
+        </mj-row>
+      </mj-card>
+    } @else if (Summary.VisibleRepositories.length > 0) {
+      <mj-card class="ghsh-list-card" Level="elevated" Elevation="sm" Padding="xs" Gap="xs">
+        <div mjCardHeader class="ghsh-section-header">
+          <span class="ghsh-section-title">Repositories</span>
+          <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">
+            {{ Summary.VisibleRepositories.length }}
+          </mj-badge>
+        </div>
+        <div mjCardBody class="ghsh-section-body">
+          @for (repo of Summary.VisibleRepositories; track repo.ID) {
+            <mj-row
+              class="ghsh-repo-row"
+              Density="sm"
+              [Interactive]="true"
+              (AfterSelect)="OnOpenRepository(repo)">
+              <span mjRowLeading aria-hidden="true">
+                <mj-icon
+                  [Name]="repo.IsTracked ? 'check' : 'minus'"
+                  Size="sm"
+                  [Tone]="repo.IsTracked ? 'success' : 'neutral'"
+                  [Decorative]="true" />
+              </span>
+              <span mjRowContent class="ghsh-repo-content">
+                <span class="ghsh-repo-name">{{ repo.FullName }}</span>
+                @if (!IsCompactSurface) {
+                  <span class="ghsh-repo-meta">
+                    {{ repo.DefaultBranch }} · {{ repo.ImportRuleLabel }} · {{ repo.LastSyncedDisplay }}
+                  </span>
+                } @else {
+                  <span class="ghsh-repo-meta">{{ repo.LastSyncedDisplay }}</span>
+                }
+              </span>
+              <span mjRowTrailing class="ghsh-repo-trailing">
+                <mj-badge
+                  [Tone]="GetSyncSourceTone(repo.SyncSourceBadge)"
+                  Variant="subtle"
+                  Size="xs"
+                  [Pill]="true">
+                  {{ GetSyncSourceShortLabel(repo.SyncSourceBadge) }}
+                </mj-badge>
+                @if (!repo.IsTracked) {
+                  <mj-badge Tone="neutral" Variant="outline" Size="xs" [Pill]="true">Paused</mj-badge>
+                }
+              </span>
+            </mj-row>
+          }
+        </div>
+      </mj-card>
+    } @else {
+      <mj-card class="ghsh-state-card" Level="sunken" Padding="md" Gap="none">
+        <mj-row Density="sm">
+          <span mjRowLeading aria-hidden="true">
+            <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+          </span>
+          <span mjRowContent class="ghsh-state-text">No GitHub repositories configured yet.</span>
+        </mj-row>
+      </mj-card>
+    }
+  </div>
+</mj-surface>
