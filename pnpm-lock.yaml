@@ -112,6 +112,9 @@ importers:
       '@memberjunction/graphql-dataprovider':
         specifier: 6.3.0-edge.1
         version: 6.3.0-edge.1(ws@8.22.2)
+      '@memberjunction/interactive-component-types':
+        specifier: 6.3.0-edge.1
+        version: 6.3.0-edge.1
       '@memberjunction/ng-base-forms':
         specifier: 6.3.0-edge.1
         version: 6.3.0-edge.1(5c95f270d436f2a23398a164720a2954)
