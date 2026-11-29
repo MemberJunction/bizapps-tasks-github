@@ -224,8 +224,17 @@ Instead of fragile bidirectional conflict resolution, every field has a single a
 | **Core** | `@mj-biz-apps/tasks-github-core` | `GitHubFieldOwnershipPolicy`, `GitHubTaskSyncService`, `ConnectorGitHubMirrorRepositoryFetcher`, `GitHubVaultAuthResolver`, `GitHubTaskInferenceService`, `GitHubWebhookService` |
 | **Actions** | `@mj-biz-apps/tasks-github-actions` | `TasksGitHub.SyncRepositoryTasks`, `TasksGitHub.HandleWebhook`, `TasksGitHub.InferTaskFields`, and Chief of Staff GitHub actions |
 | **Server** | `@mj-biz-apps/tasks-github-server` | TypeGraphQL resolvers, `LoadBizAppsTasksGitHubServer()`, `createGitHubTasksWebhookHandler()`, and 1-line `MountGitHubWebhookEndpoint()` |
-| **Angular** | `@mj-biz-apps/tasks-github-ng` | `LoadBizAppsTasksGitHubClient()`, `TasksGitHubAngularModule`, `GitHubTasksAdminResource`, `GitHubWorkPanelComponent`, `GitHubTaskDetailBadgeComponent`, and generated IS-A form panels |
+| **Angular** | `@mj-biz-apps/tasks-github-ng` | `LoadBizAppsTasksGitHubClient()`, `TasksGitHubAngularModule`, `GitHubTasksAdminResource`, `GitHubWorkPanelComponent`, `GitHubTaskDetailBadgeComponent`, pluggable widgets (`GitHubSyncHealthWidgetComponent`, `GitHubLinkedWorkWidgetComponent`), and generated IS-A form panels |
 | **Integration Tests** | `@mj-biz-apps/tasks-github-integration-tests` | Live-DB verification suite (`github-tasks-extension`: `GH1`–`GH3`) |
+
+### Pluggable Dashboard Widgets
+
+`@mj-biz-apps/tasks-github-ng` also exports two compiled Angular dashboard widgets registered with `@RegisterClass(BaseDashboardPart, ...)` and retained in `LoadBizAppsTasksGitHubClient()` for `@memberjunction/ng-dashboard-viewer` (`DiscoverCompiledWidgets(BaseDashboardPart)`):
+
+| Widget Component | Registration Key | Supported Surfaces | Highlights |
+| --- | --- | --- | --- |
+| `GitHubSyncHealthWidgetComponent` | `TasksGitHubSyncHealthWidget` | `home`, `dashboard`, `tray`, `desktop-widget` | Tracked repository counts, `ConnectorMirror` vs. `GitHubREST` transport status, and webhook health using `<mj-surface>`, `<mj-card>`, `<mj-stat-tile>`, and `<mj-badge>` |
+| `GitHubLinkedWorkWidgetComponent` | `TasksGitHubLinkedWorkWidget` | `home`, `dashboard`, `mobile` | Filterable PR & Issue task feed with state, CI check, and review badges using `<mj-card>`, `<mj-row>`, and `<mj-badge>` |
 
 ---
 
