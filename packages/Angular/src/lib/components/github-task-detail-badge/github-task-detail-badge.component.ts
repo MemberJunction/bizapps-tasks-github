@@ -9,11 +9,25 @@ import {
 import { LogError, RunView } from '@memberjunction/core';
 import { IsValidUUID } from '@memberjunction/global';
 import { BaseAngularComponent } from '@memberjunction/ng-base-types';
+import {
+    MJBadgeComponent,
+    MJIconComponent,
+    MJSurfaceComponent,
+} from '@memberjunction/ui-primitives-core/angular';
+import type {
+    BadgeSize,
+    BadgeVariant,
+    PrimitiveTone,
+} from '@memberjunction/ui-primitives-core/core';
 import { BuildGitHubTaskDetailBadgeViewModel } from '../../tasks-github-ui.helpers.js';
 import {
     GITHUB_ISSUE_TASKS_ENTITY_NAME,
     GITHUB_PR_TASKS_ENTITY_NAME,
+    type GitHubIssueBadgeViewModel,
     type GitHubIssueTaskBadgeInput,
+    type GitHubPullRequestBadgeViewModel,
+    type GitHubPullRequestChecksStatus,
+    type GitHubPullRequestReviewDecision,
     type GitHubPullRequestTaskBadgeInput,
     type GitHubTaskDetailBadgeViewModel,
 } from '../../tasks-github-ui.models.js';
@@ -32,7 +46,7 @@ import {
 @Component({
     selector: 'mj-tasks-github-detail-badge',
     standalone: true,
-    imports: [],
+    imports: [MJBadgeComponent, MJIconComponent, MJSurfaceComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './github-task-detail-badge.component.html',
     styleUrls: ['./github-task-detail-badge.component.css'],
@@ -139,6 +153,73 @@ export class GitHubTaskDetailBadgeComponent extends BaseAngularComponent impleme
             return;
         }
         await this.loadForTask(this._taskId);
+    }
+
+    public GetPullRequestStateTone(pr: GitHubPullRequestBadgeViewModel): PrimitiveTone {
+        if (pr.PRState === 'merged') {
+            return 'merged';
+        }
+        if (pr.PRState === 'closed') {
+            return 'error';
+        }
+        return pr.IsDraft ? 'neutral' : 'success';
+    }
+
+    public GetIssueStateTone(issue: GitHubIssueBadgeViewModel): PrimitiveTone {
+        if (issue.IssueState === 'open') {
+            return 'success';
+        }
+        if (issue.StateReason === 'not_planned' || issue.StateReason === 'duplicate') {
+            return 'error';
+        }
+        return 'merged';
+    }
+
+    public GetChecksBadgeTone(status: GitHubPullRequestChecksStatus): PrimitiveTone {
+        switch (status) {
+            case 'Passing':
+                return 'success';
+            case 'Failing':
+                return 'error';
+            case 'Pending':
+                return 'warning';
+            default:
+                return 'neutral';
+        }
+    }
+
+    public GetChecksIconName(status: GitHubPullRequestChecksStatus): string {
+        switch (status) {
+            case 'Passing':
+                return 'check';
+            case 'Failing':
+                return 'alert-triangle';
+            case 'Pending':
+                return 'activity';
+            default:
+                return 'minus';
+        }
+    }
+
+    public GetReviewBadgeTone(decision: GitHubPullRequestReviewDecision): PrimitiveTone {
+        switch (decision) {
+            case 'APPROVED':
+                return 'success';
+            case 'CHANGES_REQUESTED':
+                return 'error';
+            case 'REVIEW_REQUIRED':
+                return 'warning';
+            default:
+                return 'neutral';
+        }
+    }
+
+    public GetBadgeVariant(kind: 'state' | 'meta' | 'label'): BadgeVariant {
+        return kind === 'label' ? 'outline' : 'subtle';
+    }
+
+    public GetBadgeSize(compact: boolean): BadgeSize {
+        return compact ? 'xs' : 'sm';
     }
 
     private scheduleRefresh(): void {

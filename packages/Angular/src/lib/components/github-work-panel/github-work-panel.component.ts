@@ -12,6 +12,22 @@ import { LogError, RunView } from '@memberjunction/core';
 import { IsValidUUID } from '@memberjunction/global';
 import { BaseAngularComponent } from '@memberjunction/ng-base-types';
 import {
+    MJBadgeComponent,
+    MJCardBodyDirective,
+    MJCardComponent,
+    MJCardFooterDirective,
+    MJCardHeaderDirective,
+    MJIconComponent,
+    MJRowComponent,
+    MJRowContentDirective,
+    MJRowLeadingDirective,
+    MJRowTrailingDirective,
+    MJSurfaceBodyDirective,
+    MJSurfaceComponent,
+    MJSurfaceHeaderDirective,
+} from '@memberjunction/ui-primitives-core/angular';
+import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+import {
     BuildGitHubWorkItemViewModels,
     FilterGitHubWorkItems,
 } from '../../tasks-github-ui.helpers.js';
@@ -21,6 +37,7 @@ import {
     PULL_OWNED_FIELD_LOCK_NOTICE,
     type GitHubIssueWorkItemInput,
     type GitHubPullRequestWorkItemInput,
+    type GitHubWorkItemTone,
     type GitHubWorkItemViewModel,
     type GitHubWorkPanelFilter,
     type GitHubWorkPanelMode,
@@ -43,7 +60,21 @@ const SELF_FETCH_MAX_ROWS = 200;
 @Component({
     selector: 'mj-github-work-panel',
     standalone: true,
-    imports: [],
+    imports: [
+        MJBadgeComponent,
+        MJCardBodyDirective,
+        MJCardComponent,
+        MJCardFooterDirective,
+        MJCardHeaderDirective,
+        MJIconComponent,
+        MJRowComponent,
+        MJRowContentDirective,
+        MJRowLeadingDirective,
+        MJRowTrailingDirective,
+        MJSurfaceBodyDirective,
+        MJSurfaceComponent,
+        MJSurfaceHeaderDirective,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './github-work-panel.component.html',
     styleUrls: ['./github-work-panel.component.css'],
@@ -341,6 +372,23 @@ export class GitHubWorkPanelComponent extends BaseAngularComponent implements On
 
     public TrackItem(item: GitHubWorkItemViewModel): string {
         return `${item.Kind}:${item.TaskID}:${item.Number ?? ''}:${item.Title}`;
+    }
+
+    public MapWorkItemTone(tone: GitHubWorkItemTone | null | undefined): PrimitiveTone {
+        return tone ?? 'neutral';
+    }
+
+    public GetChecksIconName(tone: GitHubWorkItemTone | null | undefined): string {
+        switch (tone) {
+            case 'success':
+                return 'check';
+            case 'error':
+                return 'alert-triangle';
+            case 'warning':
+                return 'activity';
+            default:
+                return 'minus';
+        }
     }
 
     public async Reload(): Promise<void> {
