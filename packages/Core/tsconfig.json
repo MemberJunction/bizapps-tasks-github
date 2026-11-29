@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.server.json",
   "compilerOptions": {
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "paths": {
+      "@mj-biz-apps/tasks-github-entities": ["../Entities/dist/index.d.ts"]
+    }
   },
   "include": ["src/**/*.ts"]
 }
