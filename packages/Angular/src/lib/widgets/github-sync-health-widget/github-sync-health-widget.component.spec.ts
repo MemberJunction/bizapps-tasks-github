@@ -11,7 +11,6 @@ import {
     type UserInfo,
 } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
-import type { WidgetHostProps, WidgetOpenRecordRequest } from '@memberjunction/interactive-component-types';
 import { BaseDashboardPart, DiscoverCompiledWidgets } from '@memberjunction/ng-dashboard-viewer';
 import { NavigationService } from '@memberjunction/ng-shared';
 import { GitHubTasksEngineBase } from '@mj-biz-apps/tasks-github-entities';
@@ -31,9 +30,14 @@ import {
     LoadTasksGitHubWidgets,
     TASKS_GITHUB_SYNC_HEALTH_WIDGET_CLASS,
     TasksGitHubAngularModule,
+    type TasksGitHubWidgetHostProps,
+    type TasksGitHubWidgetOpenRecordRequest,
     type TrackedRepositoryCardViewModel,
     type WebhookDeliveryRowViewModel,
 } from '../../../public-api.js';
+
+type WidgetHostProps = TasksGitHubWidgetHostProps;
+type WidgetOpenRecordRequest = TasksGitHubWidgetOpenRecordRequest;
 
 const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
 const ANGULAR_SRC_DIR = resolve(CURRENT_DIR, '../../..');

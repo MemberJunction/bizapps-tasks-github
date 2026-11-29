@@ -11,11 +11,6 @@ import {
     type UserInfo,
 } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
-import type {
-    JsonObject,
-    WidgetHostProps,
-    WidgetOpenRecordRequest,
-} from '@memberjunction/interactive-component-types';
 import { BaseDashboardPart, DiscoverCompiledWidgets } from '@memberjunction/ng-dashboard-viewer';
 import { NavigationService } from '@memberjunction/ng-shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +26,14 @@ import {
     ParseLinkedWorkFilter,
     TASKS_GITHUB_LINKED_WORK_WIDGET_CLASS,
     TasksGitHubAngularModule,
+    type TasksGitHubWidgetHostProps,
+    type TasksGitHubWidgetJsonObject,
+    type TasksGitHubWidgetOpenRecordRequest,
 } from '../../../public-api.js';
+
+type WidgetHostProps = TasksGitHubWidgetHostProps;
+type JsonObject = TasksGitHubWidgetJsonObject;
+type WidgetOpenRecordRequest = TasksGitHubWidgetOpenRecordRequest;
 
 const CURRENT_DIR = dirname(fileURLToPath(import.meta.url));
 const ANGULAR_SRC_DIR = resolve(CURRENT_DIR, '../../..');

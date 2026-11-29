@@ -20,7 +20,7 @@ Angular UI package for the **BizApps Tasks — GitHub Extension** Open App (`mj-
 
 ## Pluggable Dashboard Widgets (`@memberjunction/ng-dashboard-viewer`)
 
-Both compiled widgets extend `BaseDashboardPart`, implement `WidgetHostProps` (from `@memberjunction/interactive-component-types`), expose static `WidgetDiscoveryMetadata` (`Kind: 'compiled-angular'`), and are retained by `TasksGitHubAngularModule` and `LoadBizAppsTasksGitHubClient()` for `DiscoverCompiledWidgets(BaseDashboardPart)`:
+Both compiled widgets extend `BaseDashboardPart`, implement `WidgetHostProps` (derived from `CompiledWidgetComponentInstance['WidgetHostProps']` via `@memberjunction/ng-dashboard-viewer`), expose static `WidgetDiscoveryMetadata` (`Kind: 'compiled-angular'`), and are retained by `TasksGitHubAngularModule` and `LoadBizAppsTasksGitHubClient()` for `DiscoverCompiledWidgets(BaseDashboardPart)`:
 
 | Component | ClassFactory Registration Key | Supported Surfaces | Primary Primitives |
 | --- | --- | --- | --- |

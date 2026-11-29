@@ -1,19 +1,5 @@
 import { ChangeDetectorRef, Directive, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CompositeKey, type IMetadataProvider, type UserInfo } from '@memberjunction/core';
-import type {
-    JsonObject,
-    JsonValue,
-    WidgetHostContext,
-    WidgetHostProps,
-    WidgetInvokeActionRequest,
-    WidgetInvokeActionResult,
-    WidgetNotifyRequest,
-    WidgetOpenRecordRequest,
-    WidgetSettingsSchema,
-    WidgetSizeClass,
-    WidgetStandardSizeClass,
-    WidgetSurface,
-} from '@memberjunction/interactive-component-types';
 import {
     BaseDashboardPart,
     type CompiledWidgetComponentInstance,
@@ -21,6 +7,30 @@ import {
 } from '@memberjunction/ng-dashboard-viewer';
 import { NavigationService } from '@memberjunction/ng-shared';
 import type { PrimitiveTone } from '@memberjunction/ui-primitives-core/core';
+
+/**
+ * Widget host contract derived from {@link CompiledWidgetComponentInstance.WidgetHostProps}
+ * via `@memberjunction/ng-dashboard-viewer` so `@mj-biz-apps/tasks-github-ng` needs no
+ * separate direct dependency on `@memberjunction/interactive-component-types`.
+ */
+export type TasksGitHubWidgetHostProps = NonNullable<CompiledWidgetComponentInstance['WidgetHostProps']>;
+export type TasksGitHubWidgetHostSurface = TasksGitHubWidgetHostProps['surface'];
+export type TasksGitHubWidgetSizeClass = TasksGitHubWidgetHostProps['sizeClass'];
+export type TasksGitHubWidgetStandardSizeClass = Extract<
+    TasksGitHubWidgetSizeClass,
+    'sm' | 'md' | 'lg' | 'wide' | 'tall'
+>;
+export type TasksGitHubWidgetHostContext = TasksGitHubWidgetHostProps['hostContext'];
+export type TasksGitHubWidgetJsonObject = Parameters<TasksGitHubWidgetHostProps['onSaveUserSettings']>[0];
+type TasksGitHubWidgetJsonValue = TasksGitHubWidgetJsonObject[string];
+export type TasksGitHubWidgetSettingsSchema = NonNullable<TasksGitHubWidgetHostProps['settingsSchema']>;
+export type TasksGitHubWidgetOpenRecordRequest = Parameters<TasksGitHubWidgetHostProps['onOpenRecord']>[0];
+export type TasksGitHubWidgetInvokeActionRequest = Parameters<TasksGitHubWidgetHostProps['onInvokeAction']>[0];
+export type TasksGitHubWidgetInvokeActionResult = Awaited<
+    ReturnType<TasksGitHubWidgetHostProps['onInvokeAction']>
+>;
+export type TasksGitHubWidgetNotifyRequest = Parameters<TasksGitHubWidgetHostProps['onNotify']>[0];
+type WidgetHostProps = TasksGitHubWidgetHostProps;
 
 /** Canonical MJ Tasks application name used for upward navigation intents. */
 export const TASKS_GITHUB_APP_NAME = 'Tasks';
@@ -32,7 +42,7 @@ export const TASKS_GITHUB_SOURCE_APP = 'mj-bizapps-tasks-github';
 export const TASKS_GITHUB_ADMIN_NAV_ITEM = 'GitHub Sync';
 
 /** Supported host surfaces for Tasks GitHub widgets (including responsive `mobile`). */
-export type TasksGitHubWidgetSurface = WidgetSurface | 'mobile';
+export type TasksGitHubWidgetSurface = TasksGitHubWidgetHostSurface | 'mobile';
 
 /**
  * Extended discovery metadata exposed on compiled BizApps Tasks GitHub widgets.
@@ -49,7 +59,7 @@ export interface TasksGitHubWidgetDiscoveryMetadata extends WidgetDiscoveryMetad
     readonly kind: 'compiled-angular';
     readonly classRegistrationKey: string;
     readonly supportedSurfaces: readonly TasksGitHubWidgetSurface[];
-    readonly defaultSizeClass: WidgetStandardSizeClass;
+    readonly defaultSizeClass: TasksGitHubWidgetStandardSizeClass;
     readonly defaultSpan: {
         readonly colSpan: number;
         readonly rowSpan: number;
@@ -63,9 +73,9 @@ export type TasksGitHubWidgetTone = PrimitiveTone;
 /**
  * Shared abstract base class for compiled BizApps Tasks GitHub dashboard widgets.
  *
- * Extends MJ's {@link BaseDashboardPart} and implements both {@link WidgetHostProps}
- * and {@link CompiledWidgetComponentInstance} so widgets render identically whether mounted
- * via `ComponentPartComponent` (`WidgetHostProps` input binding) or direct Angular inputs.
+ * Extends MJ's {@link BaseDashboardPart} and implements both {@link TasksGitHubWidgetHostProps}
+ * (`WidgetHostProps`) and {@link CompiledWidgetComponentInstance} so widgets render identically
+ * whether mounted via `ComponentPartComponent` (`WidgetHostProps` input binding) or direct Angular inputs.
  */
 @Directive()
 export abstract class BaseTasksGitHubWidgetComponent
@@ -73,37 +83,40 @@ export abstract class BaseTasksGitHubWidgetComponent
     implements WidgetHostProps, CompiledWidgetComponentInstance
 {
     private readonly navigationService = inject(NavigationService, { optional: true });
-    private _widgetHostProps: WidgetHostProps | null = null;
+    private _widgetHostProps: TasksGitHubWidgetHostProps | null = null;
     private hasInitialized = false;
     protected isDestroyed = false;
 
     @Input() public componentRole: 'widget' = 'widget';
-    @Input() public surface: WidgetSurface = 'dashboard';
+    @Input() public surface: TasksGitHubWidgetHostSurface = 'dashboard';
     @Input() public placementId = '';
-    @Input() public sizeClass: WidgetSizeClass = 'md';
-    @Input() public hostContext: WidgetHostContext = {};
-    @Input() public userSettings: Readonly<JsonObject> = {};
-    @Input() public settingsSchema?: WidgetSettingsSchema;
+    @Input() public sizeClass: TasksGitHubWidgetSizeClass = 'md';
+    @Input() public hostContext: TasksGitHubWidgetHostContext = {};
+    @Input() public userSettings: Readonly<TasksGitHubWidgetJsonObject> = {};
+    @Input() public settingsSchema?: TasksGitHubWidgetSettingsSchema;
 
-    @Input() public onOpenRecord: (request: WidgetOpenRecordRequest) => void | Promise<void> = () => undefined;
+    @Input() public onOpenRecord: (request: TasksGitHubWidgetOpenRecordRequest) => void | Promise<void> = () =>
+        undefined;
     @Input() public onInvokeAction: (
-        request: WidgetInvokeActionRequest,
-    ) => Promise<WidgetInvokeActionResult> = async () => ({
+        request: TasksGitHubWidgetInvokeActionRequest,
+    ) => Promise<TasksGitHubWidgetInvokeActionResult> = async () => ({
         success: false,
         message: 'No action host handler attached.',
     });
-    @Input() public onNotify: (request: WidgetNotifyRequest) => void = () => undefined;
-    @Input() public onSaveUserSettings: (settings: JsonObject) => Promise<void> | void = () => undefined;
+    @Input() public onNotify: (request: TasksGitHubWidgetNotifyRequest) => void = () => undefined;
+    @Input() public onSaveUserSettings: (settings: TasksGitHubWidgetJsonObject) => Promise<void> | void = () =>
+        undefined;
 
     @Input() public UserStateScope: string | null = null;
-    @Output() public UserSettingsChanged = new EventEmitter<JsonObject>();
+    @Output() public UserSettingsChanged: EventEmitter<TasksGitHubWidgetJsonObject> =
+        new EventEmitter<TasksGitHubWidgetJsonObject>();
 
     /**
      * Unified P13 host contract bound by `ComponentPartComponent`. Syncs `surface`, `placementId`,
      * `sizeClass`, `hostContext`, `userSettings`, `settingsSchema`, and upward intent callbacks.
      */
     @Input()
-    public set WidgetHostProps(value: WidgetHostProps | null) {
+    public set WidgetHostProps(value: TasksGitHubWidgetHostProps | null) {
         this._widgetHostProps = value;
         if (value) {
             this.componentRole = value.componentRole;
@@ -122,7 +135,7 @@ export abstract class BaseTasksGitHubWidgetComponent
             }
         }
     }
-    public get WidgetHostProps(): WidgetHostProps | null {
+    public get WidgetHostProps(): TasksGitHubWidgetHostProps | null {
         return this._widgetHostProps;
     }
 
@@ -192,7 +205,7 @@ export abstract class BaseTasksGitHubWidgetComponent
      * `Panel.config.props`, or `fallbackInput`, bounded cleanly to `[1, maxCap]`.
      */
     protected resolveMaxItems(defaultMax: number, fallbackInput: number, maxCap: number): number {
-        const candidates: Array<JsonValue | number | undefined> = [
+        const candidates: Array<TasksGitHubWidgetJsonValue | number | undefined> = [
             this._widgetHostProps?.userSettings?.['maxItems'],
             this.userSettings?.['maxItems'],
             this.readPanelPropValue('maxItems'),
@@ -210,7 +223,7 @@ export abstract class BaseTasksGitHubWidgetComponent
      * Reads a trimmed string setting from `WidgetHostProps.userSettings`, `userSettings`, or `Panel.config.props`.
      */
     protected readSettingString(key: string): string | null {
-        const candidates: Array<JsonValue | undefined> = [
+        const candidates: Array<TasksGitHubWidgetJsonValue | undefined> = [
             this._widgetHostProps?.userSettings?.[key],
             this.userSettings?.[key],
             this.readPanelPropValue(key),
@@ -227,8 +240,8 @@ export abstract class BaseTasksGitHubWidgetComponent
      * Persists updated per-placement user settings through the host's `UserInfoEngine`-backed bridge
      * (never `localStorage`).
      */
-    protected persistWidgetSettings(patch: JsonObject): void {
-        const merged: JsonObject = {
+    protected persistWidgetSettings(patch: TasksGitHubWidgetJsonObject): void {
+        const merged: TasksGitHubWidgetJsonObject = {
             ...this.userSettings,
             ...(this._widgetHostProps?.userSettings ?? {}),
             ...patch,
@@ -248,7 +261,7 @@ export abstract class BaseTasksGitHubWidgetComponent
         void this.onSaveUserSettings(merged);
     }
 
-    private readPanelPropValue(key: string): JsonValue | undefined {
+    private readPanelPropValue(key: string): TasksGitHubWidgetJsonValue | undefined {
         const config = this.Panel?.config;
         if (!config || typeof config !== 'object') {
             return undefined;
@@ -257,7 +270,7 @@ export abstract class BaseTasksGitHubWidgetComponent
         if (!props || typeof props !== 'object' || Array.isArray(props)) {
             return undefined;
         }
-        return (props as Record<string, JsonValue>)[key];
+        return (props as Record<string, TasksGitHubWidgetJsonValue>)[key];
     }
 
     /**
@@ -273,7 +286,7 @@ export abstract class BaseTasksGitHubWidgetComponent
             this.RequestOpenEntityRecord(entityName, trimmedId, 'view');
             return;
         }
-        const request: WidgetOpenRecordRequest = {
+        const request: TasksGitHubWidgetOpenRecordRequest = {
             entityName,
             primaryKey: [{ fieldName: 'ID', value: trimmedId }],
             openMode: 'default',

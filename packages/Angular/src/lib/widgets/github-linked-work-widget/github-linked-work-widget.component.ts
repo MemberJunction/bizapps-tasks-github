@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 import { LogError, RunView, type RunViewParams } from '@memberjunction/core';
 import { IsValidUUID, RegisterClass } from '@memberjunction/global';
-import type { WidgetHostProps, WidgetSurface } from '@memberjunction/interactive-component-types';
 import {
     BaseDashboardPart,
     BuildWidgetDiscoveryFromCompiledClass,
@@ -42,9 +41,13 @@ import {
     BaseTasksGitHubWidgetComponent,
     TASKS_GITHUB_SOURCE_APP,
     type TasksGitHubWidgetDiscoveryMetadata,
+    type TasksGitHubWidgetHostProps,
+    type TasksGitHubWidgetHostSurface,
     type TasksGitHubWidgetSurface,
     type TasksGitHubWidgetTone,
 } from '../tasks-github-widget-base.js';
+
+type WidgetHostProps = TasksGitHubWidgetHostProps;
 
 /** Registered `BaseDashboardPart` ClassFactory key for {@link GitHubLinkedWorkWidgetComponent}. */
 export const TASKS_GITHUB_LINKED_WORK_WIDGET_CLASS = 'TasksGitHubLinkedWorkWidget';
@@ -64,7 +67,7 @@ export interface GitHubLinkedWorkSummary {
     FilteredCount: number;
 }
 
-const LINKED_WORK_MJ_SURFACES: readonly WidgetSurface[] = ['home', 'dashboard', 'companion'];
+const LINKED_WORK_MJ_SURFACES: readonly TasksGitHubWidgetHostSurface[] = ['home', 'dashboard', 'companion'];
 const LINKED_WORK_SUPPORTED_SURFACES: readonly TasksGitHubWidgetSurface[] = [
     'home',
     'dashboard',

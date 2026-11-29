@@ -6,7 +6,6 @@ import {
 } from '@angular/core';
 import { LogError, RunView, type RunViewParams } from '@memberjunction/core';
 import { RegisterClass } from '@memberjunction/global';
-import type { WidgetHostProps, WidgetSurface } from '@memberjunction/interactive-component-types';
 import {
     BaseDashboardPart,
     BuildWidgetDiscoveryFromCompiledClass,
@@ -51,8 +50,12 @@ import {
     BaseTasksGitHubWidgetComponent,
     TASKS_GITHUB_SOURCE_APP,
     type TasksGitHubWidgetDiscoveryMetadata,
+    type TasksGitHubWidgetHostProps,
+    type TasksGitHubWidgetHostSurface,
     type TasksGitHubWidgetTone,
 } from '../tasks-github-widget-base.js';
+
+type WidgetHostProps = TasksGitHubWidgetHostProps;
 
 /** Registered `BaseDashboardPart` ClassFactory key for {@link GitHubSyncHealthWidgetComponent}. */
 export const TASKS_GITHUB_SYNC_HEALTH_WIDGET_CLASS = 'TasksGitHubSyncHealthWidget';
@@ -95,7 +98,7 @@ export interface GitHubSyncHealthSummary {
     RecentDeliveries: readonly WebhookDeliveryRowViewModel[];
 }
 
-const SYNC_HEALTH_SUPPORTED_SURFACES: readonly WidgetSurface[] = [
+const SYNC_HEALTH_SUPPORTED_SURFACES: readonly TasksGitHubWidgetHostSurface[] = [
     'home',
     'dashboard',
     'tray',
