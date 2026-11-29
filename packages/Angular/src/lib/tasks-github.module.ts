@@ -14,12 +14,22 @@ import { GitHubRepositoryOverviewPanel } from './form-panels/github-repository-o
 import { GitHubPullRequestHeroPanel } from './form-panels/github-pull-request-hero.panel.js';
 import { GitHubIssueHeroPanel } from './form-panels/github-issue-hero.panel.js';
 import { TaskGitHubLinksPanel } from './form-panels/task-github-links.panel.js';
+import {
+    GitHubSyncHealthWidgetComponent,
+    LoadGitHubSyncHealthWidget,
+} from './widgets/github-sync-health-widget/github-sync-health-widget.component.js';
+import {
+    GitHubLinkedWorkWidgetComponent,
+    LoadGitHubLinkedWorkWidget,
+} from './widgets/github-linked-work-widget/github-linked-work-widget.component.js';
 
 @NgModule({
     imports: [
         GitHubTasksAdminResource,
         GitHubTaskDetailBadgeComponent,
         GitHubWorkPanelComponent,
+        GitHubSyncHealthWidgetComponent,
+        GitHubLinkedWorkWidgetComponent,
         GeneratedFormsModule,
         GitHubTasksFormPanelsModule,
     ],
@@ -27,6 +37,8 @@ import { TaskGitHubLinksPanel } from './form-panels/task-github-links.panel.js';
         GitHubTasksAdminResource,
         GitHubTaskDetailBadgeComponent,
         GitHubWorkPanelComponent,
+        GitHubSyncHealthWidgetComponent,
+        GitHubLinkedWorkWidgetComponent,
         GeneratedFormsModule,
         GitHubTasksFormPanelsModule,
     ],
@@ -34,8 +46,16 @@ import { TaskGitHubLinksPanel } from './form-panels/task-github-links.panel.js';
 export class TasksGitHubAngularModule {}
 
 /**
+ * Tree-shaking retention helper for compiled BizApps Tasks GitHub dashboard widgets.
+ */
+export function LoadTasksGitHubWidgets(): void {
+    LoadGitHubSyncHealthWidget();
+    LoadGitHubLinkedWorkWidget();
+}
+
+/**
  * Tree-shaking prevention & client-side startup hook for the BizApps Tasks GitHub Extension.
- * Ensures all `@RegisterClass` entity subclasses and form components remain in the bundle.
+ * Ensures all `@RegisterClass` entity subclasses, form components, and pluggable widgets remain in the bundle.
  */
 export function LoadBizAppsTasksGitHubClient(): void {
     LoadTasksGitHubEntities();
@@ -51,4 +71,5 @@ export function LoadBizAppsTasksGitHubClient(): void {
     void GitHubPullRequestHeroPanel;
     void GitHubIssueHeroPanel;
     void TaskGitHubLinksPanel;
+    LoadTasksGitHubWidgets();
 }
