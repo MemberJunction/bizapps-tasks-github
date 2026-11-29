@@ -13,12 +13,13 @@
 </p>
 
 <p align="center">
+  <a href="#feature-tour">Feature Tour</a> &middot;
+  <a href="./docs/SHOWCASE_GUIDE.md">Showcase Guide</a> &middot;
   <a href="#installation">Install</a> &middot;
   <a href="#architecture--data-flow">Architecture</a> &middot;
   <a href="#strict-field-ownership-model">Field Ownership</a> &middot;
-  <a href="#angular-ui--components">Angular UI</a> &middot;
   <a href="#pilot-webhook-bootstrap">Webhooks</a> &middot;
-  <a href="#developer-setup--ci-guards">Development</a>
+  <a href="#showcase-seeding-testing--screenshot-refresh">Testing &amp; Showcase</a>
 </p>
 
 <p align="center">
@@ -29,9 +30,17 @@
   <a href="./LICENSE"><img alt="License: BUSL-1.1" src="https://img.shields.io/badge/License-BUSL--1.1-green?style=flat-square" /></a>
 </p>
 
+<p align="center">
+  <img src="./docs/images/readme/01-github-sync-admin-repositories.png" alt="BizApps Tasks GitHub Extension — GitHub Sync Admin Console tracking ICF Open-Standards Repositories" width="100%" />
+</p>
+
+> **Explore the complete walkthrough:** Read the **[More Cheese / International Cheese Federation Showcase Guide](./docs/SHOWCASE_GUIDE.md)** for the end-to-end engineering & governance journeys, security & ownership model, Chief of Staff AI prompts, and live integration test matrix.
+
 ---
 
-Engineering work lives in GitHub Issues and Pull Requests, while cross-functional planning, OKRs, effort estimates, due dates, 15Five status reporting, and autonomous agent orchestration live in [**BizApps Tasks**](https://github.com/MemberJunction/bizapps-tasks). Traditional two-way sync bridges fail because GitHub webhooks overwrite human planning fields or stale database edits clobber live PR titles and labels.
+## Why BizApps Tasks — GitHub Extension?
+
+Engineering work lives in GitHub Issues and Pull Requests, while cross-functional planning, WBS rollups, OKRs, effort estimates, due dates, 15Five status reporting, and autonomous agent orchestration live in [**BizApps Tasks**](https://github.com/MemberJunction/bizapps-tasks). Traditional two-way sync bridges fail because GitHub webhooks overwrite human planning fields or stale database edits clobber live PR titles, reviews, and CI check states.
 
 **BizApps Tasks — GitHub Extension (`mj-bizapps-tasks-github`)** solves this cleanly as a **MemberJunction Open App**:
 
@@ -39,6 +48,49 @@ Engineering work lives in GitHub Issues and Pull Requests, while cross-functiona
 2. **Conflict-Free Field Ownership** — GitHub owns code/review state (pull-only); BizApps Tasks owns human planning state (`DueAt`, `HoursEstimated`, `ParentID`, `Priority`, `CategoryID`, `READY_FOR_FACTORY`) and never loses data on re-sync.
 3. **Human-Verified Ambient Planning Inference** — When an issue or PR body changes, candidate planning values are proposed as `MJ: Field Suggestions` chips rather than silently mutating human schedules.
 4. **Zero-Rate-Limit Local Mirror + Live Webhooks** — Seamlessly reads from `@memberjunction/connector-github` local database mirrors (`ConnectorMirror`) when configured, falls back to authenticated GitHub REST (`GitHubREST` — GitHub.com and GitHub Enterprise Server), and processes real-time HMAC-SHA256 webhooks via a 1-line Express bootstrap.
+5. **AI Chief of Staff GitHub Copilot** — Ships the **`GitHub Tasks & Pull Requests`** skill so your Chief of Staff summarizes open PRs, failing checks, and review queues directly from the unified Work Bus without mutating records.
+
+---
+
+## Feature Tour
+
+All screenshots below are captured directly from a live MemberJunction host seeded with the public-safe **International Cheese Federation (ICF) / More Cheese** open-standards dataset (`pnpm run seed:showcase`).
+
+### 1. Repository Sync Console & Import Governance
+
+Track repositories across GitHub.com or GitHub Enterprise Server, inspect `ConnectorMirror` vs. `GitHubREST` source badges, configure per-repo import rules (`All Issues & PRs`, `Assigned / Requested Only`, `Labeled Only`), and trigger on-demand reconciliations.
+
+![GitHub Sync Admin Console — Tracked ICF Repositories](./docs/images/readme/01-github-sync-admin-repositories.png)
+
+### 2. Self-Service Contributor Identity Mapping
+
+Users map their own `MJ_BizApps_Common: People` record to their GitHub username (`@claire-dubois-icf`) and MJ Vault / OAuth credential mode so assigned issues and PR review requests automatically generate `Primary` and `Reviewer` `TaskAssignment` rows.
+
+![Self-Service GitHub Identity Mapping](./docs/images/readme/02-github-identity-mappings.png)
+
+### 3. Unified Work Bus — GitHub Issues & PRs Alongside WBS Deliverables
+
+Because GitHub Issues and Pull Requests are true IS-A `Task` children, they appear natively in **All Work**, **My Work**, Kanban boards, Gantt timelines, and 15Five work reports with full priority, completion, assignee, and due-date rollups.
+
+![Unified Work Bus — GitHub Issues & Pull Requests](./docs/images/readme/03-unified-work-bus-github-tasks.png)
+
+### 4. IS-A GitHub Pull Request Record & Branch / CI / Review Telemetry
+
+Inspect Pull Request branch lineage, `+Additions / -Deletions` diff stats, `ReviewDecision`, `ChecksStatus`, external GitHub deep links, and base `Task` planning fields in a single shared-PK record view.
+
+![GitHub Pull Request Detail Panel](./docs/images/readme/04-github-pull-request-hero-panel.png)
+
+### 5. WBS Parent Alignment & Linked Issue Inspector
+
+Nest GitHub Issues and Pull Requests directly beneath executive WBS deliverables (such as `ICF-STD-202 Global Labeling Rollout & Lab Harmonization`) alongside regulatory action items and lab validation workstreams.
+
+![GitHub Issue Task Detail & WBS Parent Alignment](./docs/images/readme/05-github-issue-detail-panel.png)
+
+### 6. Live-LLM Chief of Staff GitHub Copilot
+
+Ask **Sage** (Chief of Staff equipped with the **`GitHub Tasks & Pull Requests`** skill) for a morning engineering review briefing — grounded in live PR review states, CI check statuses, and priorities with zero unintended mutations.
+
+![Chief of Staff AI GitHub Copilot Briefing](./docs/images/readme/06-chief-of-staff-github-copilot.png)
 
 ---
 
@@ -168,47 +220,12 @@ Instead of fragile bidirectional conflict resolution, every field has a single a
 
 | Package | NPM Name | Role & Key Exports |
 | --- | --- | --- |
-| **Entities** | `@mj-biz-apps/tasks-github-entities` | CodeGen-generated entity subclasses & Zod schemas for `GitHubRepository`, `GitHubIdentity`, `GitHubIssueTask`, and `GitHubPullRequestTask` |
+| **Entities** | `@mj-biz-apps/tasks-github-entities` | CodeGen-generated entity subclasses, Zod schemas, and `GitHubTasksEngineBase` (`BaseEngine` cache) |
 | **Core** | `@mj-biz-apps/tasks-github-core` | `GitHubFieldOwnershipPolicy`, `GitHubTaskSyncService`, `ConnectorGitHubMirrorRepositoryFetcher`, `GitHubVaultAuthResolver`, `GitHubTaskInferenceService`, `GitHubWebhookService` |
-| **Actions** | `@mj-biz-apps/tasks-github-actions` | `TasksGitHub.SyncRepositoryTasks`, `TasksGitHub.HandleWebhook`, `TasksGitHub.InferTaskFields` |
+| **Actions** | `@mj-biz-apps/tasks-github-actions` | `TasksGitHub.SyncRepositoryTasks`, `TasksGitHub.HandleWebhook`, `TasksGitHub.InferTaskFields`, and Chief of Staff GitHub actions |
 | **Server** | `@mj-biz-apps/tasks-github-server` | TypeGraphQL resolvers, `LoadBizAppsTasksGitHubServer()`, `createGitHubTasksWebhookHandler()`, and 1-line `MountGitHubWebhookEndpoint()` |
-| **Angular** | `@mj-biz-apps/tasks-github-ng` | `LoadBizAppsTasksGitHubClient()`, `TasksGitHubAngularModule`, `GitHubTasksAdminResource`, `GitHubTaskDetailBadgeComponent`, and strongly-typed view-model builders |
+| **Angular** | `@mj-biz-apps/tasks-github-ng` | `LoadBizAppsTasksGitHubClient()`, `TasksGitHubAngularModule`, `GitHubTasksAdminResource`, `GitHubWorkPanelComponent`, `GitHubTaskDetailBadgeComponent`, and generated IS-A form panels |
 | **Integration Tests** | `@mj-biz-apps/tasks-github-integration-tests` | Live-DB verification suite (`github-tasks-extension`: `GH1`–`GH3`) |
-
----
-
-## Actions & Agent Skills
-
-### Registered MemberJunction Actions
-
-| Action Driver Class | Purpose |
-| --- | --- |
-| `TasksGitHub.SyncRepositoryTasks` | Reconciles tracked `GitHubRepository` records (filtered by `ImportRule`: `All`, `AssignedOnly`, `LabeledOnly`) into IS-A `Task` rows using `Auto`, `ConnectorMirror`, or `GitHubREST` |
-| `TasksGitHub.HandleWebhook` | Verifies constant-time HMAC-SHA256 signatures and processes `issues`, `pull_request`, `pull_request_review`, `check_suite`, and `check_run` webhook payloads |
-| `TasksGitHub.InferTaskFields` | Evaluates Issue/PR markdown bodies on `BodyHash` delta and writes non-destructive `MJ: Field Suggestions` |
-
-### Chief of Staff Skill
-
-Ships the **`"GitHub Tasks & Pull Requests"`** skill in `metadata/chief-of-staff-skills`, equipping `Chief of Staff` and workspace co-agents to combine local Work Bus queries with MemberJunction's core `GitHub - *` actions (`GitHub - Get Pull Request Context`, `GitHub - Create Or Update Issue`, `GitHub - Submit Pull Request Review`, etc.).
-
----
-
-## Angular UI & Components
-
-`@mj-biz-apps/tasks-github-ng` registers a dedicated **GitHub Sync** navigation item inside the **Tasks** application and exports embeddable components built with Angular 21 block control flow (`@if` / `@for` / `@switch`) and MJ design tokens (`var(--mj-*)`).
-
-| Component | Selector / Registration | Capabilities |
-| --- | --- | --- |
-| **`GitHubTasksAdminResource`** | `@RegisterClass(BaseResourceComponent, 'GitHubTasksAdminResource')` / `<mj-tasks-github-admin-resource>` | **Repositories Tab**: Toggle `IsTracked`, configure `ImportRule`, inspect `ConnectorMirror` vs `GitHubREST` source badges, and trigger on-demand `Sync GitHub Repository Tasks`.<br>**My GitHub Identity Tab**: Self-service linking between the signed-in user's `Person` record and `GitHubIdentity` (`GitHubLogin`) + MJ Vault / 3LO OAuth status.<br>**Webhook Activity Tab**: Live health & recent delivery telemetry, with tab state persisted via `UserInfoEngine` and co-agent context wired via `NavigationService`. |
-| **`GitHubTaskDetailBadgeComponent`** | `<mj-tasks-github-detail-badge>` | Embeddable task header/detail widget accepting `[taskId]`. Renders Issue/PR `#Number`, state chip, `Draft` pill, `ReviewDecision`, `ChecksStatus`, `+Additions / -Deletions` diff stats, `HeadBranch -> BaseBranch`, external GitHub deep link, and pull-ownership lock indicator. |
-
-### Embedding the Detail Badge in Any Angular View
-
-```html
-<mj-tasks-github-detail-badge
-  [taskId]="selectedTaskId">
-</mj-tasks-github-detail-badge>
-```
 
 ---
 
@@ -233,67 +250,33 @@ MountGitHubWebhookEndpoint(app, {
 
 ---
 
-## Database Schema (`__mj_BizAppsTasksGitHub`)
+## Showcase Seeding, Testing & Screenshot Refresh
 
-Deployed with full parity across **SQL Server** (`migrations/` & `teardown/`) and **PostgreSQL** (`migrations-pg/` & `teardown-pg/`):
-
-| Table | Entity Name | Description |
-| --- | --- | --- |
-| `GitHubRepository` | `MJ_BizApps_Tasks_GitHub: Git Hub Repositories` | Tracked repositories (`Owner`, `Name`, `FullName`, `IsTracked`, `ImportRule`, `DefaultProjectID`, `CompanyIntegrationID`, `DeliveryPolicyID`, `ApiBaseUrl`, `LastSyncedAt`) |
-| `GitHubIdentity` | `MJ_BizApps_Tasks_GitHub: Git Hub Identities` | Maps `MJ_BizApps_Common: People` (`PersonID`) to `GitHubLogin` / `GitHubUserID` and optional Vault `OAuthTokenCredentialID` |
-| `GitHubIssueTask` | `MJ_BizApps_Tasks_GitHub: Git Hub Issue Tasks` | Cross-schema IS-A child of `__mj_BizAppsTasks.Task` (`IssueNumber`, `GitHubIssueID`, `IssueState`, `StateReason`, `MilestoneTitle`, `MilestoneDueAt`, `BodyHash`, `HtmlUrl`) |
-| `GitHubPullRequestTask` | `MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks` | Cross-schema IS-A child of `__mj_BizAppsTasks.Task` (`PRNumber`, `GitHubPRID`, `PRState`, `IsDraft`, `HeadBranch`, `BaseBranch`, `HeadSHA`, `MergeCommitSHA`, `ReviewDecision`, `ChecksStatus`, `Additions`, `Deletions`, `HtmlUrl`) |
-
-### `RelatedRecordCollection` & Transactional Persistence (MJ 6.3+)
-
-- **Read-Only Repository Collections**: `GitHubRepository` declares two explicit, database-sourced, read-only `RelatedRecordCollection` companions in `metadata/entity-relationships/`:
-  - `repo.IssueTasks` (`MJ_BizApps_Tasks_GitHub: Git Hub Issue Tasks`, `RepositoryID`, `OrderBy: "Number DESC"`, `ReadOnly: true`, `OnRemove: "refuse"`)
-  - `repo.PullRequestTasks` (`MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks`, `RepositoryID`, `OrderBy: "Number DESC"`, `ReadOnly: true`, `OnRemove: "refuse"`)
-  - Read-only enforcement guarantees repository children are always reconciled through `GitHubTaskSyncService` rather than mutated out-of-band, while panels such as `GitHubRepositoryOverviewPanel` can reuse loaded collections without extra queries.
-- **Single-Save IS-A Leaf & Atomic Transactions**: `GitHubTaskSyncService` persists each Issue or Pull Request directly on its IS-A leaf entity (`GitHubIssueTask` / `GitHubPullRequestTask`) and reconciles `TaskAssignment` rows (using the parent `Task`'s `Assignments` companion when registered) inside a single provider-arbitrated `BeginEntityTransaction()` scope. Multi-PR `UpdatePullRequestChecksStatus` updates and `GitHubTaskInferenceService` suggestion supersede/create writes also run atomically inside `BeginEntityTransaction()`, eliminating manual orphan cleanup on failure or unique-key collision.
-
----
-
-## Developer Setup & CI Guards
+This repository ships a self-contained **More Cheese / International Cheese Federation** dataset, live 3-pillar integration harness, and deterministic Playwright HiDPI screenshot pipeline:
 
 ```bash
-# Install dependencies from lockfile
+# Install dependencies & build all 6 workspace packages
 pnpm install --frozen-lockfile
-
-# Build all 6 workspace packages in topological order (including Angular ngc)
 pnpm run build:packages
 
-# Run all Vitest unit test suites
+# Run all Vitest unit test suites across all 6 packages
 pnpm run test
 
-# Apply SQL Server migrations locally
-pnpm run mj:migrate
-```
+# Seed (or idempotently refresh) the More Cheese ICF showcase dataset
+pnpm run seed:showcase
 
-### Repository Structure
+# Execute the 3-pillar live integration suite (IS-A CRUD + GraphQL wire + live-LLM Chief of Staff)
+pnpm run test:integration:live
 
-```text
-bizapps-tasks-github/
-├── mj-app.json                        # MemberJunction Open App manifest
-├── tsconfig.angular.json              # Strict Angular 21 ngc compiler config
-├── packages/
-│   ├── Entities/                      # @mj-biz-apps/tasks-github-entities
-│   ├── Core/                          # @mj-biz-apps/tasks-github-core
-│   ├── Actions/                       # @mj-biz-apps/tasks-github-actions
-│   ├── Server/                        # @mj-biz-apps/tasks-github-server
-│   ├── Angular/                       # @mj-biz-apps/tasks-github-ng
-│   └── IntegrationTests/              # @mj-biz-apps/tasks-github-integration-tests
-├── migrations/                        # Skyway T-SQL migrations
-├── migrations-pg/                     # Skyway PostgreSQL migrations
-├── teardown/                          # Clean uninstall T-SQL scripts
-├── teardown-pg/                       # Clean uninstall PostgreSQL scripts
-├── metadata/                          # TaskTypes, Actions, Skills, and Tasks nav item
-└── guides/                            # Sync, Webhooks & Ownership documentation
+# Deterministically regenerate all 6 HiDPI README screenshots
+pnpm run screenshots:refresh
 ```
 
 ### Further Documentation
 
-- [**GitHub Tasks Sync, Webhooks & Field Ownership Guide**](./guides/GITHUB_TASKS_SYNC_AND_OWNERSHIP_GUIDE.md)
+- **[More Cheese / ICF Showcase Guide](./docs/SHOWCASE_GUIDE.md)** — Full functional walkthrough, personas, security/ownership model, and live test matrix
+- **[README Screenshot Refresh Playbook](./docs/README_SCREENSHOTS_PLAYBOOK.md)** — Deterministic capture checklist & reusable agent skill (`.claude/skills/refresh-readme-screenshots/SKILL.md`)
+- **[GitHub Tasks Sync, Webhooks & Field Ownership Guide](./guides/GITHUB_TASKS_SYNC_AND_OWNERSHIP_GUIDE.md)** — Deep-dive sync and webhook reference
 
 ---
 
