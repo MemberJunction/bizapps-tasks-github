@@ -8,7 +8,7 @@ import {
     ɵresolveComponentResources as resolveComponentResources,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
+import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { EntityInfo } from '@memberjunction/core';
 import { MJGlobal } from '@memberjunction/global';
 import { BaseFormPanel, type FormPanelRegistrationMetadata } from '@memberjunction/ng-base-forms';
@@ -78,8 +78,8 @@ describe('GitHubPullRequestHeroPanel (ui-primitives-core)', () => {
     beforeAll(async () => {
         try {
             TestBed.initTestEnvironment(
-                BrowserDynamicTestingModule,
-                platformBrowserDynamicTesting(),
+                BrowserTestingModule,
+                platformBrowserTesting(),
             );
         } catch {
             // Already initialized
