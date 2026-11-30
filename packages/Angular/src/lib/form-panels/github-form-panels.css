@@ -1,30 +1,20 @@
+:host {
+    display: block;
+    --mj-tone-merged-text: var(--mj-brand-primary);
+    --mj-tone-merged-bg: color-mix(in srgb, var(--mj-brand-primary) 12%, var(--mj-bg-surface));
+    --mj-tone-merged-border: color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-border-default));
+}
+
 .gh-hero {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mj-space-3);
-    padding: var(--mj-space-4) var(--mj-space-5);
     margin-bottom: var(--mj-space-4);
-    background: var(--mj-bg-surface-card);
-    border: 1px solid var(--mj-border-default);
-    border-radius: var(--mj-radius-lg);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .gh-hero__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--mj-space-4);
-    flex-wrap: wrap;
     width: 100%;
-}
-
-.gh-hero__identity {
-    display: flex;
+    padding: 0;
+    min-height: auto;
     align-items: center;
     gap: var(--mj-space-3);
-    flex: 1;
-    min-width: 240px;
 }
 
 .gh-hero__avatar {
@@ -73,11 +63,11 @@
 }
 
 .gh-hero__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--mj-space-2);
     margin-left: auto;
-    flex-shrink: 0;
+}
+
+.gh-badge--mono {
+    font-family: monospace;
 }
 
 .gh-btn-external {
@@ -93,7 +83,7 @@
     background: var(--mj-bg-surface);
     color: var(--mj-text-primary);
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition: background var(--mj-transition-fast), border-color var(--mj-transition-fast), color var(--mj-transition-fast);
 }
 
 .gh-btn-external:hover {
@@ -102,121 +92,26 @@
     color: var(--mj-brand-primary);
 }
 
+.gh-btn-external:focus-visible {
+    outline: none;
+    box-shadow: var(--mj-focus-ring);
+}
+
 .gh-hero__stats {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--mj-space-5);
     padding-top: var(--mj-space-3);
     border-top: 1px solid var(--mj-border-subtle);
     flex-wrap: wrap;
 }
 
-.gh-stat-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.gh-overview-metric {
+    background: transparent;
 }
 
-.gh-stat-label {
-    font-size: var(--mj-text-xs);
-    color: var(--mj-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 500;
-}
-
-.gh-stat-value {
-    font-size: var(--mj-text-sm);
-    font-weight: 600;
-    color: var(--mj-text-primary);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.gh-stat-value--success {
-    color: var(--mj-status-success-text);
-}
-
-.gh-stat-value--warning {
-    color: var(--mj-status-warning-text);
-}
-
-.gh-stat-value--error {
-    color: var(--mj-status-error-text);
-}
-
-/* Chips and Badges */
-.gh-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 8px;
-    border-radius: var(--mj-radius-full);
-    font-size: var(--mj-text-xs);
-    font-weight: 600;
-    background: var(--mj-bg-surface-sunken);
-    color: var(--mj-text-secondary);
-    border: 1px solid var(--mj-border-subtle);
-    white-space: nowrap;
-}
-
-.gh-chip--open {
-    background: var(--mj-status-success-bg);
-    color: var(--mj-status-success-text);
-    border-color: var(--mj-status-success-border);
-}
-
-.gh-chip--merged {
-    background: var(--mj-status-purple-bg, var(--mj-bg-surface-sunken));
-    color: var(--mj-status-purple-text, var(--mj-brand-primary));
-    border-color: var(--mj-border-default);
-}
-
-.gh-chip--closed {
-    background: var(--mj-status-error-bg);
-    color: var(--mj-status-error-text);
-    border-color: var(--mj-status-error-border);
-}
-
-.gh-chip--draft {
-    background: var(--mj-bg-surface-sunken);
-    color: var(--mj-text-secondary);
-    border-color: var(--mj-border-default);
-}
-
-.gh-chip--branch {
-    background: var(--mj-bg-surface);
-    color: var(--mj-text-primary);
-    border: 1px solid var(--mj-border-default);
+.gh-overview-metric--mono {
     font-family: monospace;
-}
-
-.gh-chip--commit {
-    background: var(--mj-bg-surface-sunken);
-    color: var(--mj-text-secondary);
-    border: 1px solid var(--mj-border-default);
-    font-family: monospace;
-    font-size: 0.7rem;
-}
-
-.gh-chip--interactive {
-    cursor: pointer;
-    font-family: inherit;
-    line-height: inherit;
-    text-decoration: none;
-    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.gh-chip--interactive:hover {
-    background: var(--mj-bg-surface-hover);
-    border-color: var(--mj-brand-primary);
-    color: var(--mj-brand-primary);
-}
-
-.gh-chip--interactive:focus-visible {
-    outline: 2px solid var(--mj-brand-primary);
-    outline-offset: 2px;
 }
 
 /* Diff Stats */
@@ -303,42 +198,23 @@
     gap: var(--mj-space-2);
 }
 
-.gh-link-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--mj-space-3);
-    padding: var(--mj-space-3) var(--mj-space-4);
-    background: var(--mj-bg-surface-card);
-    border: 1px solid var(--mj-border-default);
-    border-radius: var(--mj-radius-md);
-    transition: border-color 0.15s ease, background 0.15s ease;
-}
-
 .gh-link-card:hover {
     border-color: var(--mj-brand-primary);
-    background: var(--mj-bg-surface-hover);
 }
 
-.gh-link-card__main {
-    display: flex;
-    align-items: center;
-    gap: var(--mj-space-3);
-    min-width: 0;
-    flex: 1;
+.gh-link-card__row {
+    width: 100%;
+    padding: 0;
+    min-height: auto;
 }
 
 .gh-link-card__icon {
     font-size: 1.1rem;
     color: var(--mj-text-secondary);
-    flex-shrink: 0;
 }
 
 .gh-link-card__details {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    gap: 4px;
 }
 
 .gh-link-card__title {
@@ -368,21 +244,14 @@
     display: flex;
     align-items: center;
     gap: var(--mj-space-2);
-    flex-shrink: 0;
 }
 
 .gh-empty-state {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--mj-space-2);
-    padding: var(--mj-space-6) var(--mj-space-4);
     text-align: center;
     color: var(--mj-text-secondary);
-    background: var(--mj-bg-surface-sunken);
-    border: 1px dashed var(--mj-border-default);
-    border-radius: var(--mj-radius-md);
+    border-style: dashed;
 }
 
 .gh-empty-state__icon {
@@ -396,10 +265,7 @@
 }
 
 .gh-loading-spinner {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    padding: var(--mj-space-3);
     font-size: var(--mj-text-xs);
     color: var(--mj-text-secondary);
-    padding: var(--mj-space-3);
 }
