@@ -1,91 +1,100 @@
-<div class="gh-hero">
-    <div class="gh-hero__header">
-        <div class="gh-hero__identity">
-            <div class="gh-hero__avatar">
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
                 <i class="fa-brands fa-github" aria-hidden="true"></i>
             </div>
-            <div class="gh-hero__copy">
+
+            <div mjRowContent class="gh-hero__copy">
                 <div class="gh-hero__title-row">
                     <h2 class="gh-hero__title">{{ RepositoryFullName }}</h2>
-                    <span
-                        class="gh-chip"
-                        [class.gh-chip--open]="IsTracked"
-                        [class.gh-chip--closed]="!IsTracked">
-                        <i class="fa-solid" [class.fa-circle-check]="IsTracked" [class.fa-circle-pause]="!IsTracked" aria-hidden="true"></i>
+                    <mj-badge
+                        [Tone]="IsTracked ? 'success' : 'error'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
                         {{ IsTracked ? 'Tracked' : 'Untracked' }}
-                    </span>
-                    <span class="gh-chip gh-chip--branch" title="Default branch">
+                    </mj-badge>
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="outline"
+                        Size="sm"
+                        [Pill]="true"
+                        class="gh-badge--mono"
+                        title="Default branch">
                         <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                         {{ DefaultBranch }}
-                    </span>
-                    <span class="gh-chip" title="Import Rule">
+                    </mj-badge>
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="subtle"
+                        Size="sm"
+                        [Pill]="true"
+                        title="Import Rule">
                         <i class="fa-solid fa-filter" aria-hidden="true"></i>
                         {{ ImportRuleLabel }}
-                    </span>
+                    </mj-badge>
                 </div>
+
                 <div class="gh-hero__meta">
                     @if (HasDeliveryPolicy) {
-                        <button
-                            type="button"
-                            class="gh-chip gh-chip--interactive"
-                            (click)="NavigateToDeliveryPolicy()"
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToDeliveryPolicy()"
                             title="Linked Delivery Policy — click to view">
                             <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
                             Delivery Policy Linked
-                        </button>
+                        </mj-badge>
                     } @else {
                         <span>No Delivery Policy Linked</span>
                     }
                 </div>
             </div>
-        </div>
 
-        <div class="gh-hero__actions">
-            @if (GitHubUrl) {
-                <button
-                    type="button"
-                    class="gh-btn-external"
-                    (click)="OpenOnGitHub()"
-                    title="Open repository on GitHub.com">
-                    <i class="fa-brands fa-github" aria-hidden="true"></i>
-                    <span>Open on GitHub</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                </button>
-            }
-        </div>
-    </div>
-
-    <div class="gh-hero__stats">
-        <div class="gh-stat-item">
-            <span class="gh-stat-label">Open Pull Requests</span>
-            <span class="gh-stat-value">
-                @if (IsLoadingCounts) {
-                    <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-                } @else {
-                    <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
-                    <span [class.gh-stat-value--success]="OpenPrCount > 0">{{ OpenPrCount }}</span>
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (GitHubUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="Open repository on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>Open on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
                 }
-            </span>
-        </div>
+            </div>
+        </mj-row>
 
-        <div class="gh-stat-item">
-            <span class="gh-stat-label">Open Issues</span>
-            <span class="gh-stat-value">
-                @if (IsLoadingCounts) {
-                    <i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i>
-                } @else {
-                    <i class="fa-solid fa-circle-dot" aria-hidden="true"></i>
-                    <span [class.gh-stat-value--warning]="OpenIssueCount > 0">{{ OpenIssueCount }}</span>
-                }
-            </span>
-        </div>
+        <div class="gh-hero__stats">
+            <mj-metric
+                class="gh-overview-metric"
+                Label="Open Pull Requests"
+                [Value]="IsLoadingCounts ? '…' : OpenPrCount"
+                [Tone]="OpenPrCount > 0 ? 'success' : 'neutral'"
+                Size="xs"
+                Density="xs" />
 
-        <div class="gh-stat-item">
-            <span class="gh-stat-label">Default Branch</span>
-            <span class="gh-stat-value">
-                <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
-                <code>{{ DefaultBranch }}</code>
-            </span>
+            <mj-metric
+                class="gh-overview-metric"
+                Label="Open Issues"
+                [Value]="IsLoadingCounts ? '…' : OpenIssueCount"
+                [Tone]="OpenIssueCount > 0 ? 'warning' : 'neutral'"
+                Size="xs"
+                Density="xs" />
+
+            <mj-metric
+                class="gh-overview-metric gh-overview-metric--mono"
+                Label="Default Branch"
+                [Value]="DefaultBranch"
+                Tone="neutral"
+                Size="xs"
+                Density="xs" />
         </div>
-    </div>
-</div>
+    </mj-surface>
+</mj-surface>

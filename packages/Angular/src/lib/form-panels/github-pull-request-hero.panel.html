@@ -1,45 +1,44 @@
-<div class="gh-hero">
-    <div class="gh-hero__header">
-        <div class="gh-hero__identity">
-            <div class="gh-hero__avatar">
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
                 <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
             </div>
-            <div class="gh-hero__copy">
+
+            <div mjRowContent class="gh-hero__copy">
                 <div class="gh-hero__title-row">
                     <h2 class="gh-hero__title">{{ PrNumberLabel }}: {{ Title }}</h2>
-                    <span
-                        class="gh-chip"
-                        [class.gh-chip--open]="State === 'open'"
-                        [class.gh-chip--merged]="State === 'merged'"
-                        [class.gh-chip--closed]="State === 'closed'"
-                        [class.gh-chip--draft]="State === 'draft'">
-                        @switch (State) {
-                            @case ('merged') {
-                                <i class="fa-solid fa-code-merge" aria-hidden="true"></i>
-                            }
-                            @case ('closed') {
-                                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-                            }
-                            @case ('draft') {
-                                <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-                            }
-                            @default {
-                                <i class="fa-solid fa-circle-dot" aria-hidden="true"></i>
-                            }
-                        }
+                    <mj-badge
+                        [Tone]="State === 'open' ? 'success' : State === 'merged' ? 'merged' : State === 'closed' ? 'error' : 'neutral'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
                         {{ StateLabel }}
-                    </span>
+                    </mj-badge>
 
-                    <span class="gh-chip gh-chip--branch" title="Branch Flow: Head → Base">
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="outline"
+                        Size="sm"
+                        [Pill]="true"
+                        class="gh-badge--mono"
+                        title="Branch Flow: Head → Base">
                         <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                         {{ BranchFlow }}
-                    </span>
+                    </mj-badge>
 
                     @if (ShortHeadSha) {
-                        <span class="gh-chip gh-chip--commit" title="Head commit SHA">
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            [Pill]="true"
+                            class="gh-badge--mono"
+                            title="Head commit SHA">
                             <i class="fa-solid fa-code-commit" aria-hidden="true"></i>
                             <code>{{ ShortHeadSha }}</code>
-                        </span>
+                        </mj-badge>
                     }
                 </div>
 
@@ -56,48 +55,56 @@
                     </span>
 
                     @if (ChecksStatus) {
-                        <span
-                            class="gh-chip"
-                            [class.gh-chip--open]="ChecksStatus === 'Passing'"
-                            [class.gh-chip--closed]="ChecksStatus === 'Failing'">
-                            <i class="fa-solid" [class.fa-check]="ChecksStatus === 'Passing'" [class.fa-xmark]="ChecksStatus === 'Failing'" [class.fa-clock]="ChecksStatus === 'Pending'" aria-hidden="true"></i>
+                        <mj-badge
+                            [Tone]="ChecksStatus === 'Passing' ? 'success' : ChecksStatus === 'Failing' ? 'error' : 'warning'"
+                            Variant="subtle"
+                            Size="sm"
+                            [Icon]="ChecksStatus === 'Passing' ? 'check' : ChecksStatus === 'Failing' ? 'alert-triangle' : 'activity'"
+                            [Pill]="true">
                             Checks: {{ ChecksStatus }}
-                        </span>
+                        </mj-badge>
                     }
 
                     @if (ReviewDecision) {
-                        <span class="gh-chip">
-                            <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            Icon="user"
+                            [Pill]="true">
                             Review: {{ ReviewDecision }}
-                        </span>
+                        </mj-badge>
                     }
 
                     @for (task of LinkedTasks; track task.TaskID) {
-                        <button
-                            type="button"
-                            class="gh-chip gh-chip--interactive"
-                            (click)="NavigateToTask(task.TaskID)"
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToTask(task.TaskID)"
                             title="Linked Work-Bus Task — click to view">
                             <i class="fa-solid fa-link" aria-hidden="true"></i>
                             Task: {{ task.TaskName }}
-                        </button>
+                        </mj-badge>
                     }
                 </div>
             </div>
-        </div>
 
-        <div class="gh-hero__actions">
-            @if (HtmlUrl) {
-                <button
-                    type="button"
-                    class="gh-btn-external"
-                    (click)="OpenOnGitHub()"
-                    title="View Pull Request on GitHub.com">
-                    <i class="fa-brands fa-github" aria-hidden="true"></i>
-                    <span>View PR on GitHub</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                </button>
-            }
-        </div>
-    </div>
-</div>
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (HtmlUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="View Pull Request on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View PR on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </mj-row>
+    </mj-surface>
+</mj-surface>

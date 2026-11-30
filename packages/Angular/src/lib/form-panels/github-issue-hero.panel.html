@@ -1,85 +1,103 @@
-<div class="gh-hero">
-    <div class="gh-hero__header">
-        <div class="gh-hero__identity">
-            <div class="gh-hero__avatar">
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
                 <i class="fa-solid fa-circle-dot" aria-hidden="true"></i>
             </div>
-            <div class="gh-hero__copy">
+
+            <div mjRowContent class="gh-hero__copy">
                 <div class="gh-hero__title-row">
                     <h2 class="gh-hero__title">{{ IssueNumberLabel }}: {{ Title }}</h2>
-                    <span
-                        class="gh-chip"
-                        [class.gh-chip--open]="State === 'open'"
-                        [class.gh-chip--closed]="State === 'closed'">
-                        <i class="fa-solid" [class.fa-circle-dot]="State === 'open'" [class.fa-circle-check]="State === 'closed'" aria-hidden="true"></i>
+                    <mj-badge
+                        [Tone]="State === 'open' ? 'success' : 'error'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
                         {{ StateLabel }}
-                    </span>
+                    </mj-badge>
 
                     @if (HasRepositoryLink) {
-                        <button
-                            type="button"
-                            class="gh-chip gh-chip--interactive"
-                            (click)="NavigateToRepository()"
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToRepository()"
                             title="Repository — click to view">
                             <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                             {{ RepositoryName }}
-                        </button>
+                        </mj-badge>
                     } @else {
-                        <span class="gh-chip" title="Repository">
+                        <mj-badge Tone="neutral" Variant="subtle" Size="sm" [Pill]="true" title="Repository">
                             <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                             {{ RepositoryName }}
-                        </span>
+                        </mj-badge>
                     }
 
                     @if (AuthorLogin) {
-                        <span class="gh-chip" title="Issue Author">
-                            <i class="fa-regular fa-user" aria-hidden="true"></i>
-                            @{{ AuthorLogin }}
-                        </span>
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            Icon="user"
+                            [Pill]="true"
+                            title="Issue Author">
+                            &#64;{{ AuthorLogin }}
+                        </mj-badge>
                     }
                 </div>
 
                 <div class="gh-hero__meta">
                     @if (Milestone) {
-                        <span class="gh-chip" title="Milestone">
-                            <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            Icon="check"
+                            [Pill]="true"
+                            title="Milestone">
                             Milestone: {{ Milestone }}
-                        </span>
+                        </mj-badge>
                     }
 
                     @for (label of Labels; track label) {
-                        <span class="gh-chip" title="GitHub Label">
+                        <mj-badge Tone="neutral" Variant="subtle" Size="sm" [Pill]="true" title="GitHub Label">
                             <i class="fa-solid fa-tag" aria-hidden="true"></i>
                             {{ label }}
-                        </span>
+                        </mj-badge>
                     }
 
                     @for (task of LinkedTasks; track task.TaskID) {
-                        <button
-                            type="button"
-                            class="gh-chip gh-chip--interactive"
-                            (click)="NavigateToTask(task.TaskID)"
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToTask(task.TaskID)"
                             title="Linked Work-Bus Task — click to view">
                             <i class="fa-solid fa-link" aria-hidden="true"></i>
                             Task: {{ task.TaskName }}
-                        </button>
+                        </mj-badge>
                     }
                 </div>
             </div>
-        </div>
 
-        <div class="gh-hero__actions">
-            @if (HtmlUrl) {
-                <button
-                    type="button"
-                    class="gh-btn-external"
-                    (click)="OpenOnGitHub()"
-                    title="View Issue on GitHub.com">
-                    <i class="fa-brands fa-github" aria-hidden="true"></i>
-                    <span>View Issue on GitHub</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                </button>
-            }
-        </div>
-    </div>
-</div>
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (HtmlUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="View Issue on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View Issue on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </mj-row>
+    </mj-surface>
+</mj-surface>
