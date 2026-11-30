@@ -15,6 +15,7 @@
     min-height: auto;
     align-items: center;
     gap: var(--mj-space-3);
+    flex-wrap: wrap;
 }
 
 .gh-hero__avatar {
@@ -110,7 +111,7 @@
     background: transparent;
 }
 
-.gh-overview-metric--mono {
+:host ::ng-deep .gh-overview-metric--mono .mj-metric-value {
     font-family: monospace;
 }
 
