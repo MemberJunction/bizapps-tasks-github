@@ -1,0 +1,75 @@
+[
+  {
+    "fields": {
+      "ApplicationID": "@lookup:MJ: Applications.Name=Tasks",
+      "Name": "GitHubLinkedWork",
+      "Namespace": "TasksGitHub/Widgets",
+      "Version": "1.0.0",
+      "Title": "GitHub Linked Work",
+      "Description": "Displays synced GitHub Pull Requests and Issues linked to BizApps Tasks with state, review, and CI check badges.",
+      "Type": "Widget",
+      "Status": "Published",
+      "ApprovalStatus": "Approved",
+      "ExecutionMode": "Compiled",
+      "DriverClass": "TasksGitHubLinkedWorkWidget",
+      "Icon": "fa-solid fa-code-pull-request",
+      "Category": "Tasks & GitHub",
+      "SupportedSurfaces": "home,dashboard,companion",
+      "Specification": {
+        "name": "GitHubLinkedWork",
+        "namespace": "TasksGitHub/Widgets",
+        "version": "1.0.0",
+        "title": "GitHub Linked Work",
+        "description": "Displays synced GitHub Pull Requests and Issues linked to BizApps Tasks with state, review, and CI check badges.",
+        "type": "widget",
+        "driverClass": "TasksGitHubLinkedWorkWidget",
+        "defaultColSpan": 6,
+        "supportedSurfaces": [
+          "home",
+          "dashboard",
+          "companion"
+        ]
+      }
+    },
+    "primaryKey": {
+      "ID": "30724724-2AE9-4292-9D17-D713AF3B2983"
+    }
+  },
+  {
+    "fields": {
+      "ApplicationID": "@lookup:MJ: Applications.Name=Tasks",
+      "Name": "GitHubSyncHealth",
+      "Namespace": "TasksGitHub/Widgets",
+      "Version": "1.0.0",
+      "Title": "GitHub Sync Health",
+      "Description": "Tracks GitHub repository coverage, @memberjunction/connector-github mirror vs. REST status, and recent webhook delivery health.",
+      "Type": "Widget",
+      "Status": "Published",
+      "ApprovalStatus": "Approved",
+      "ExecutionMode": "Compiled",
+      "DriverClass": "TasksGitHubSyncHealthWidget",
+      "Icon": "fa-brands fa-github",
+      "Category": "Tasks & GitHub",
+      "SupportedSurfaces": "home,dashboard,tray,desktop-widget",
+      "Specification": {
+        "name": "GitHubSyncHealth",
+        "namespace": "TasksGitHub/Widgets",
+        "version": "1.0.0",
+        "title": "GitHub Sync Health",
+        "description": "Tracks GitHub repository coverage, @memberjunction/connector-github mirror vs. REST status, and recent webhook delivery health.",
+        "type": "widget",
+        "driverClass": "TasksGitHubSyncHealthWidget",
+        "defaultColSpan": 6,
+        "supportedSurfaces": [
+          "home",
+          "dashboard",
+          "tray",
+          "desktop-widget"
+        ]
+      }
+    },
+    "primaryKey": {
+      "ID": "5FDF47A5-E9CC-4D6B-AF6C-522B09217B02"
+    }
+  }
+]
