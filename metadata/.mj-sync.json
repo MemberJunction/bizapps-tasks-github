@@ -12,14 +12,18 @@
     "task-types",
     "chief-of-staff-skills",
     "rhythm-templates",
-    "tasks-nav-items"
+    "tasks-nav-items",
+    "components"
   ],
   "emitSyncNotes": false,
   "sqlLogging": {
     "enabled": true,
     "outputDirectory": "./sql_logging",
     "formatAsMigration": true,
-    "filterPatterns": ["*spCreateAIPromptRun*", "*spUpdateAIPromptRun*"],
+    "filterPatterns": [
+      "*spCreateAIPromptRun*",
+      "*spUpdateAIPromptRun*"
+    ],
     "filterType": "exclude"
   }
 }
