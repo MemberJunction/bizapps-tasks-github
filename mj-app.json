@@ -1,5 +1,6 @@
 {
-  "$schema": "https://raw.githubusercontent.com/MemberJunction/MJ/main/packages/OpenApp/Engine/schema/mj-app.schema.json",
+  "$schema": "https://schema.memberjunction.org/mj-app/v1.json",
+  "manifestVersion": 1,
   "name": "mj-bizapps-tasks-github",
   "displayName": "BizApps Tasks — GitHub Extension",
   "description": "Extends BizApps Tasks with GitHub Issue and Pull Request IS-A task subtypes, pull-ownership sync, webhook handlers, Field Suggestion planning inference, and Chief of Staff / Software Factory GitHub skills.",
@@ -34,30 +35,32 @@
     "directory": "metadata"
   },
   "packages": {
-    "shared": [
-      {
-        "name": "@mj-biz-apps/tasks-github-entities"
-      },
-      {
-        "name": "@mj-biz-apps/tasks-github-core"
-      }
-    ],
     "server": [
+      {
+        "name": "@mj-biz-apps/tasks-github-server",
+        "role": "bootstrap",
+        "startupExport": "LoadBizAppsTasksGitHubServer"
+      },
       {
         "name": "@mj-biz-apps/tasks-github-actions",
         "role": "actions"
-      },
-      {
-        "name": "@mj-biz-apps/tasks-github-server",
-        "role": "graphql",
-        "startupExport": "LoadBizAppsTasksGitHubServer"
       }
     ],
     "client": [
       {
         "name": "@mj-biz-apps/tasks-github-ng",
-        "role": "ui",
+        "role": "bootstrap",
         "startupExport": "LoadBizAppsTasksGitHubClient"
+      }
+    ],
+    "shared": [
+      {
+        "name": "@mj-biz-apps/tasks-github-entities",
+        "role": "library"
+      },
+      {
+        "name": "@mj-biz-apps/tasks-github-core",
+        "role": "library"
       }
     ]
   }
