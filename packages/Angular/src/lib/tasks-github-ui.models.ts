@@ -142,7 +142,7 @@ export interface IdentityMappingViewModel {
     StatusSummary: string;
 }
 
-export interface BuildIdentityMappingOptions {
+export interface BuildIdentityMappingOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     currentUser: CurrentUserIdentityInput | null | undefined;
     people: readonly PersonIdentityRecordInput[];
     identities: readonly GitHubIdentityRecordInput[];
@@ -210,7 +210,7 @@ export interface TrackedRepositoryCardViewModel {
     GitHubUrl: string;
 }
 
-export interface BuildTrackedRepositoryCardsOptions {
+export interface BuildTrackedRepositoryCardsOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repositories: readonly GitHubRepositoryCardInput[];
     entityMaps?: readonly CompanyIntegrationEntityMapSummaryInput[];
     companyIntegrations?: readonly CompanyIntegrationSummaryInput[];
@@ -388,7 +388,7 @@ export interface GitHubWorkItemViewModel {
     UpdatedAtDisplay?: string | null;
 }
 
-export interface BuildGitHubWorkItemViewModelsOptions {
+export interface BuildGitHubWorkItemViewModelsOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     pullRequests?: readonly GitHubPullRequestWorkItemInput[] | null;
     issues?: readonly GitHubIssueWorkItemInput[] | null;
     repositoryFullName?: string | null;

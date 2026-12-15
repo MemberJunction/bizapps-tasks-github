@@ -62,7 +62,7 @@ export type InferableTaskTarget = Pick<
     Priority: string | null | undefined;
 };
 
-export interface RunTaskInferenceOptions {
+export interface RunTaskInferenceOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     task: InferableTaskTarget;
     repositoryId?: string | null;
     repositoryFullName: string;
@@ -77,7 +77,7 @@ export interface RunTaskInferenceOptions {
     limits?: GitHubTasksLimitsOverride;
 }
 
-export interface RunTaskInferenceResult {
+export interface RunTaskInferenceResult {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     createdCount: number;
     supersededCount: number;
     skippedFields: string[];
