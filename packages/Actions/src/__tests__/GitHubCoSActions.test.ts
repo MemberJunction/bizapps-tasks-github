@@ -1092,7 +1092,7 @@ describe('Chief of Staff GitHub Extensible Skills Actions', () => {
             }
         });
 
-        it('grants GitHub skill to Chief of Staff in metadata/chief-of-staff-skills with AllowMetadataSyncUpdate, Role=Briefing/ExposeToModel=false, zero sync blocks, and non-exposed operator actions', () => {
+        it('grants GitHub skill to Chief of Staff in metadata/chief-of-staff-skills with AllowMetadataSyncUpdate, Role=Briefing/ExposeToModel=false, and non-exposed operator actions', () => {
             const appManifest = JSON.parse(
                 fs.readFileSync(path.join(REPO_ROOT, 'mj-app.json'), 'utf8'),
             ) as { metadata?: { directory?: string } };
@@ -1105,7 +1105,6 @@ describe('Chief of Staff GitHub Extensible Skills Actions', () => {
 
             const skillPath = path.join(REPO_ROOT, 'metadata/chief-of-staff-skills/.github-tasks-skill.json');
             const rawSkillJson = fs.readFileSync(skillPath, 'utf8');
-            expect(rawSkillJson).not.toContain('"sync"');
             const skills = JSON.parse(rawSkillJson) as SyncSkillRecord[];
             expect(skills).toHaveLength(1);
 

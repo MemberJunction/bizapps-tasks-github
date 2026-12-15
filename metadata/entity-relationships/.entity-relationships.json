@@ -10,6 +10,10 @@
     },
     "primaryKey": {
       "ID": "@lookup:MJ: Entity Relationships.Entity=MJ_BizApps_Tasks_GitHub: Git Hub Repositories&RelatedEntity=MJ_BizApps_Tasks_GitHub: Git Hub Issue Tasks&RelatedEntityJoinField=RepositoryID"
+    },
+    "sync": {
+      "lastModified": "2026-12-15T20:54:38.925Z",
+      "checksum": "58d6912bf7ad2bef43c6903615008f106aad6bbd329ce1e784b1cf2b68db0d08"
     }
   },
   {
@@ -23,6 +27,10 @@
     },
     "primaryKey": {
       "ID": "@lookup:MJ: Entity Relationships.Entity=MJ_BizApps_Tasks_GitHub: Git Hub Repositories&RelatedEntity=MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks&RelatedEntityJoinField=RepositoryID"
+    },
+    "sync": {
+      "lastModified": "2026-12-15T20:54:38.941Z",
+      "checksum": "2104c3bb08529c04bef847204d181278ef41440f6631a7cf037bc621f4c28513"
     }
   }
 ]
