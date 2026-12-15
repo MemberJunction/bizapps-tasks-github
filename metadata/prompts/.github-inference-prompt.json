@@ -1,0 +1,28 @@
+[
+  {
+    "fields": {
+      "Name": "GitHub Task Planning Field Inference",
+      "Description": "Reads untrusted GitHub Issue or Pull Request title and body text and proposes MJ: Field Suggestions strictly for Tasks-owned planning fields (DueAt, HoursEstimated, ParentID objective rollup, Priority, CategoryID, and unstructured @mentions).",
+      "TypeID": "@lookup:MJ: AI Prompt Types.Name=Chat",
+      "TemplateText": "@file:templates/github-task-inference.template.md",
+      "Status": "Active",
+      "ResponseFormat": "JSON",
+      "SelectionStrategy": "Default",
+      "PowerPreference": "Balanced",
+      "ParallelizationMode": "None",
+      "MaxRetries": 2,
+      "RetryDelayMS": 1000,
+      "RetryStrategy": "Fixed",
+      "PromptRole": "System",
+      "PromptPosition": "First",
+      "CategoryID": "@lookup:MJ: AI Prompt Categories.Name=MJ: System"
+    },
+    "primaryKey": {
+      "ID": "AA901C7D-4870-4932-AFF0-B5FDE139B62D"
+    },
+    "sync": {
+      "lastModified": "2026-12-15T20:54:41.505Z",
+      "checksum": "fa35590e49fdce3adb1a24a9dda8e0baf1742fe3531a40c83435b9acc0610a50"
+    }
+  }
+]

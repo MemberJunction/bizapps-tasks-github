@@ -1,0 +1,103 @@
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
+                <i class="fa-solid fa-circle-dot" aria-hidden="true"></i>
+            </div>
+
+            <div mjRowContent class="gh-hero__copy">
+                <div class="gh-hero__title-row">
+                    <h2 class="gh-hero__title">{{ IssueNumberLabel }}: {{ Title }}</h2>
+                    <mj-badge
+                        [Tone]="State === 'open' ? 'success' : 'error'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
+                        {{ StateLabel }}
+                    </mj-badge>
+
+                    @if (HasRepositoryLink) {
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToRepository()"
+                            title="Repository — click to view">
+                            <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                            {{ RepositoryName }}
+                        </mj-badge>
+                    } @else {
+                        <mj-badge Tone="neutral" Variant="subtle" Size="sm" [Pill]="true" title="Repository">
+                            <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                            {{ RepositoryName }}
+                        </mj-badge>
+                    }
+
+                    @if (AuthorLogin) {
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            Icon="user"
+                            [Pill]="true"
+                            title="Issue Author">
+                            &#64;{{ AuthorLogin }}
+                        </mj-badge>
+                    }
+                </div>
+
+                <div class="gh-hero__meta">
+                    @if (Milestone) {
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            Icon="check"
+                            [Pill]="true"
+                            title="Milestone">
+                            Milestone: {{ Milestone }}
+                        </mj-badge>
+                    }
+
+                    @for (label of Labels; track label) {
+                        <mj-badge Tone="neutral" Variant="subtle" Size="sm" [Pill]="true" title="GitHub Label">
+                            <i class="fa-solid fa-tag" aria-hidden="true"></i>
+                            {{ label }}
+                        </mj-badge>
+                    }
+
+                    @for (task of LinkedTasks; track task.TaskID) {
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToTask(task.TaskID)"
+                            title="Linked Work-Bus Task — click to view">
+                            <i class="fa-solid fa-link" aria-hidden="true"></i>
+                            Task: {{ task.TaskName }}
+                        </mj-badge>
+                    }
+                </div>
+            </div>
+
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (HtmlUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="View Issue on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View Issue on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </mj-row>
+    </mj-surface>
+</mj-surface>

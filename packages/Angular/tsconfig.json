@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.angular.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "paths": {
+      "@mj-biz-apps/tasks-github-entities": ["../Entities/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/__tests__/**", "src/**/*.spec.ts"]
+}

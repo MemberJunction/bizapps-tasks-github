@@ -1,7 +1,7 @@
 {
   "name": "bizapps-tasks-github",
   "private": true,
-  "version": "1.0.0",
+  "version": "6.3.0-edge.1",
   "license": "BUSL-1.1",
   "description": "BizApps Tasks GitHub Extension - GitHub Issue & Pull Request task subtypes, sync, webhooks, and planning field inference for MemberJunction",
   "workspaces": [
@@ -12,12 +12,16 @@
     "build:generated": "turbo --log-order=stream build --filter=\"@mj-biz-apps/tasks-github-entities\" --filter=\"@mj-biz-apps/tasks-github-actions\"",
     "build:packages": "turbo --log-order=stream build --filter=\"@mj-biz-apps/tasks-github-*\"",
     "test": "turbo test --filter=\"@mj-biz-apps/tasks-github-*\"",
+    "seed:showcase": "node scripts/seed-more-cheese-tasks-github.mjs",
+    "test:integration:live": "node test-harnesses/integration-live.mjs",
+    "screenshots:refresh": "node scripts/capture-readme-screenshots.mjs",
     "mj": "mj",
     "mj:migrate": "mj migrate --schema __mj_BizAppsTasksGitHub --dir ./migrations",
     "mj:migrate:convert": "mj migrate convert --source-dir ./migrations --output-dir ./migrations-pg --schema __mj_BizAppsTasksGitHub && node scripts/pg-finalize.mjs",
     "mj:codegen": "mj codegen",
     "change": "changeset",
-    "version": "changeset version"
+    "version": "changeset version",
+    "version:prepare": "changeset version && node ci/sync-mj-app-version.mjs && pnpm install --lockfile-only"
   },
   "repository": {
     "type": "git",
@@ -26,7 +30,7 @@
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
-    "@memberjunction/cli": "^6.1.6",
+    "@memberjunction/cli": "6.3.0-edge.4",
     "tsc-alias": "^1.8.16",
     "turbo": "^2.9.3",
     "typescript": "^5.9.3",

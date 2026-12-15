@@ -1,0 +1,191 @@
+@if (IsLoading) {
+    <mj-surface
+        Level="sunken"
+        Padding="xs"
+        Radius="control"
+        class="gh-badge-loading"
+        role="status"
+        aria-live="polite">
+        <mj-icon Name="activity" Size="xs" Tone="neutral" [Decorative]="true" />
+        <span>Loading GitHub metadata…</span>
+    </mj-surface>
+} @else if (LoadError) {
+    <mj-surface
+        Level="sunken"
+        Padding="xs"
+        Radius="control"
+        Tone="error"
+        class="gh-badge-error"
+        role="alert">
+        <mj-icon Name="alert-triangle" Size="xs" Tone="error" [Decorative]="true" />
+        <span>{{ LoadError }}</span>
+    </mj-surface>
+} @else if (BadgeViewModel; as badge) {
+    <mj-surface
+        Level="elevated"
+        Padding="sm"
+        Radius="surface"
+        class="gh-badge-card"
+        aria-label="GitHub task synchronization details">
+        @if (badge.PullRequest; as pr) {
+            <div class="gh-badge-row">
+                <span class="gh-badge-kind">
+                    <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
+                    @if (pr.RepositoryFullName) {
+                        <span>{{ pr.RepositoryFullName }}</span>
+                    }
+                    <strong>{{ pr.NumberLabel }}</strong>
+                </span>
+
+                <mj-badge
+                    [Tone]="GetPullRequestStateTone(pr)"
+                    [Variant]="GetBadgeVariant('state')"
+                    [Size]="GetBadgeSize(false)"
+                    [Dot]="true"
+                    [Pill]="true">
+                    {{ pr.StateLabel }}
+                </mj-badge>
+
+                @if (pr.BranchComparisonLabel) {
+                    <mj-badge
+                        Tone="neutral"
+                        [Variant]="GetBadgeVariant('label')"
+                        [Size]="GetBadgeSize(true)"
+                        class="gh-chip-branch"
+                        title="Pull request source and base branches">
+                        <code>{{ pr.BranchComparisonLabel }}</code>
+                    </mj-badge>
+                }
+
+                <span class="gh-diff-pill" title="Lines added and deleted in pull request diff">
+                    <span class="gh-diff-add">+{{ pr.Additions }}</span>
+                    <span class="gh-diff-sep">/</span>
+                    <span class="gh-diff-del">-{{ pr.Deletions }}</span>
+                    @if (pr.ChangedFiles !== null) {
+                        <span class="gh-diff-files">({{ pr.ChangedFiles }} {{ pr.ChangedFiles === 1 ? 'file' : 'files' }})</span>
+                    }
+                </span>
+
+                @if (pr.ChecksStatusLabel) {
+                    <mj-badge
+                        [Tone]="GetChecksBadgeTone(pr.ChecksStatus)"
+                        [Variant]="GetBadgeVariant('meta')"
+                        [Size]="GetBadgeSize(false)"
+                        [Icon]="GetChecksIconName(pr.ChecksStatus)"
+                        [Pill]="true">
+                        {{ pr.ChecksStatusLabel }}
+                    </mj-badge>
+                }
+
+                @if (pr.ReviewDecisionLabel) {
+                    <mj-badge
+                        [Tone]="GetReviewBadgeTone(pr.ReviewDecision)"
+                        [Variant]="GetBadgeVariant('meta')"
+                        [Size]="GetBadgeSize(false)"
+                        Icon="user"
+                        [Pill]="true">
+                        {{ pr.ReviewDecisionLabel }}
+                    </mj-badge>
+                }
+
+                @if (pr.HtmlUrl) {
+                    <a
+                        class="gh-external-link"
+                        [href]="pr.HtmlUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [attr.aria-label]="'Open pull request ' + pr.NumberLabel + ' on GitHub'">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                }
+            </div>
+
+            @if (pr.Labels.length > 0 || pr.Milestone) {
+                <div class="gh-badge-labels">
+                    @if (pr.Milestone) {
+                        <mj-badge
+                            Tone="info"
+                            [Variant]="GetBadgeVariant('label')"
+                            [Size]="GetBadgeSize(true)"
+                            Icon="check">
+                            {{ pr.Milestone }}
+                        </mj-badge>
+                    }
+                    @for (lbl of pr.Labels; track lbl) {
+                        <mj-badge
+                            Tone="neutral"
+                            [Variant]="GetBadgeVariant('meta')"
+                            [Size]="GetBadgeSize(true)">
+                            {{ lbl }}
+                        </mj-badge>
+                    }
+                </div>
+            }
+        }
+
+        @if (badge.Issue; as issue) {
+            <div class="gh-badge-row">
+                <span class="gh-badge-kind">
+                    <i class="fa-regular fa-circle-dot" aria-hidden="true"></i>
+                    @if (issue.RepositoryFullName) {
+                        <span>{{ issue.RepositoryFullName }}</span>
+                    }
+                    <strong>{{ issue.NumberLabel }}</strong>
+                </span>
+
+                <mj-badge
+                    [Tone]="GetIssueStateTone(issue)"
+                    [Variant]="GetBadgeVariant('state')"
+                    [Size]="GetBadgeSize(false)"
+                    [Dot]="true"
+                    [Pill]="true">
+                    {{ issue.StateLabel }}
+                </mj-badge>
+
+                @if (issue.HtmlUrl) {
+                    <a
+                        class="gh-external-link"
+                        [href]="issue.HtmlUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [attr.aria-label]="'Open issue ' + issue.NumberLabel + ' on GitHub'">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </a>
+                }
+            </div>
+
+            @if (issue.Labels.length > 0 || issue.Milestone) {
+                <div class="gh-badge-labels">
+                    @if (issue.Milestone) {
+                        <mj-badge
+                            Tone="info"
+                            [Variant]="GetBadgeVariant('label')"
+                            [Size]="GetBadgeSize(true)"
+                            Icon="check">
+                            {{ issue.Milestone }}
+                        </mj-badge>
+                    }
+                    @for (lbl of issue.Labels; track lbl) {
+                        <mj-badge
+                            Tone="neutral"
+                            [Variant]="GetBadgeVariant('meta')"
+                            [Size]="GetBadgeSize(true)">
+                            {{ lbl }}
+                        </mj-badge>
+                    }
+                </div>
+            }
+        }
+
+        @if (showOwnershipNotice) {
+            <div class="gh-ownership-banner" role="note">
+                <mj-icon Name="info" Size="xs" Tone="neutral" [Decorative]="true" />
+                <span>{{ badge.PullOwnedFieldLockNotice }}</span>
+            </div>
+        }
+    </mj-surface>
+}

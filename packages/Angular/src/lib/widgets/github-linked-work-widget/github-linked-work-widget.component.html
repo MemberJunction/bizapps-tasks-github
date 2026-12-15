@@ -1,0 +1,167 @@
+<mj-surface
+  class="ghlw-surface"
+  [class.ghlw-compact]="IsCompactSurface"
+  Level="base"
+  [Padding]="IsCompactSurface ? 'sm' : 'md'"
+  Radius="surface"
+  [attr.data-surface]="surface"
+  [attr.data-size]="sizeClass"
+  aria-label="GitHub Linked Work">
+  <header mjSurfaceHeader class="ghlw-header">
+    <div class="ghlw-title-group">
+      <div class="ghlw-title-row">
+        <i class="fa-solid fa-code-pull-request ghlw-brand-icon" aria-hidden="true"></i>
+        <h3 class="ghlw-title">GitHub Linked Work</h3>
+        <mj-badge
+          Tone="neutral"
+          Variant="subtle"
+          Size="xs"
+          [Pill]="true"
+          [AriaLabel]="Summary.TotalCount + ' linked GitHub items'">
+          {{ Summary.TotalCount }}
+        </mj-badge>
+      </div>
+      @if (!IsCompactSurface) {
+        <span class="ghlw-subtitle">Linked PRs &amp; Issues synced to BizApps Tasks</span>
+      }
+    </div>
+    <div class="ghlw-header-actions">
+      <button
+        type="button"
+        class="ghlw-refresh-btn"
+        [disabled]="IsLoading"
+        (click)="loadContent()"
+        aria-label="Refresh GitHub Linked Work"
+        title="Refresh">
+        <i class="fa-solid fa-rotate" [class.fa-spin]="IsLoading" aria-hidden="true"></i>
+      </button>
+    </div>
+  </header>
+
+  <div mjSurfaceBody class="ghlw-body">
+    <div class="ghlw-filter-bar" role="tablist" aria-label="Filter linked GitHub items">
+      <button
+        type="button"
+        role="tab"
+        class="ghlw-filter-tab"
+        [class.ghlw-filter-tab-active]="ActiveFilter === 'all'"
+        [attr.aria-selected]="ActiveFilter === 'all'"
+        (click)="SetFilter('all')">
+        <span>All</span>
+        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ Summary.TotalCount }}</mj-badge>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ghlw-filter-tab"
+        [class.ghlw-filter-tab-active]="ActiveFilter === 'prs'"
+        [attr.aria-selected]="ActiveFilter === 'prs'"
+        (click)="SetFilter('prs')">
+        <span>PRs</span>
+        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ Summary.PullRequestCount }}</mj-badge>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="ghlw-filter-tab"
+        [class.ghlw-filter-tab-active]="ActiveFilter === 'issues'"
+        [attr.aria-selected]="ActiveFilter === 'issues'"
+        (click)="SetFilter('issues')">
+        <span>Issues</span>
+        <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">{{ Summary.IssueCount }}</mj-badge>
+      </button>
+    </div>
+
+    @if (IsLoading) {
+      <mj-card class="ghlw-state-card" Level="sunken" Padding="sm" Gap="xs">
+        <div class="ghlw-skeleton-row"></div>
+        <div class="ghlw-skeleton-row"></div>
+      </mj-card>
+    } @else if (ErrorMessage) {
+      <mj-card class="ghlw-state-card" Level="sunken" Padding="sm" Gap="none" Tone="error">
+        <mj-row Density="sm">
+          <span mjRowLeading aria-hidden="true">
+            <mj-icon Name="alert-triangle" Size="sm" Tone="error" [Decorative]="true" />
+          </span>
+          <span mjRowContent class="ghlw-state-text">{{ ErrorMessage }}</span>
+          <span mjRowTrailing>
+            <mj-badge Tone="error" Variant="subtle" Size="xs" [Pill]="true">Error</mj-badge>
+          </span>
+        </mj-row>
+      </mj-card>
+    } @else if (Summary.VisibleItems.length > 0) {
+      <mj-card class="ghlw-list-card" Level="elevated" Elevation="sm" Padding="xs" Gap="xs">
+        <div mjCardHeader class="ghlw-card-header">
+          <span class="ghlw-card-header-label">Recent Items</span>
+          <mj-badge Tone="neutral" Variant="subtle" Size="xs" [Pill]="true">
+            {{ Summary.VisibleItems.length }} of {{ Summary.FilteredCount }}
+          </mj-badge>
+        </div>
+        <div mjCardBody class="ghlw-card-body">
+          @for (item of Summary.VisibleItems; track item.Kind + ':' + item.TaskID) {
+            <mj-row
+              class="ghlw-work-row"
+              Density="sm"
+              [Interactive]="true"
+              (AfterSelect)="OnOpenWorkItem(item)">
+              <span mjRowLeading aria-hidden="true">
+                <mj-icon
+                  [Name]="GetItemLeadingIcon(item)"
+                  Size="sm"
+                  [Tone]="MapWorkItemTone(item.StateTone)"
+                  [Decorative]="true" />
+              </span>
+              <span mjRowContent class="ghlw-item-content">
+                <span class="ghlw-item-title-line">
+                  <span class="ghlw-item-number">{{ item.NumberLabel }}</span>
+                  <span class="ghlw-item-title">{{ item.Title }}</span>
+                </span>
+                @if (!IsCompactSurface) {
+                  <span class="ghlw-item-meta">
+                    @if (item.RepositoryFullName) {
+                      <span>{{ item.RepositoryFullName }}</span>
+                    }
+                    @if (item.BranchComparisonLabel) {
+                      <span>· {{ item.BranchComparisonLabel }}</span>
+                    }
+                    @if (item.UpdatedAtDisplay) {
+                      <span>· {{ item.UpdatedAtDisplay }}</span>
+                    }
+                  </span>
+                }
+              </span>
+              <span mjRowTrailing class="ghlw-item-trailing">
+                @if (item.ChecksStatusLabel && !IsCompactSurface) {
+                  <mj-badge
+                    [Tone]="MapWorkItemTone(item.ChecksTone)"
+                    Variant="outline"
+                    Size="xs"
+                    [Pill]="true">
+                    {{ item.ChecksStatusLabel }}
+                  </mj-badge>
+                }
+                <mj-badge
+                  [Tone]="MapWorkItemTone(item.StateTone)"
+                  Variant="subtle"
+                  Size="xs"
+                  [Dot]="true"
+                  [Pill]="true">
+                  {{ item.StateLabel }}
+                </mj-badge>
+              </span>
+            </mj-row>
+          }
+        </div>
+      </mj-card>
+    } @else {
+      <mj-card class="ghlw-state-card" Level="sunken" Padding="md" Gap="none">
+        <mj-row Density="sm">
+          <span mjRowLeading aria-hidden="true">
+            <mj-icon Name="info" Size="sm" Tone="neutral" [Decorative]="true" />
+          </span>
+          <span mjRowContent class="ghlw-state-text">{{ GetActiveEmptyMessage() }}</span>
+        </mj-row>
+      </mj-card>
+    }
+  </div>
+</mj-surface>

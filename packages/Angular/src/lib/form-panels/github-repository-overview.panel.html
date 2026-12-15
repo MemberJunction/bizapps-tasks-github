@@ -1,0 +1,100 @@
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+            </div>
+
+            <div mjRowContent class="gh-hero__copy">
+                <div class="gh-hero__title-row">
+                    <h2 class="gh-hero__title">{{ RepositoryFullName }}</h2>
+                    <mj-badge
+                        [Tone]="IsTracked ? 'success' : 'error'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
+                        {{ IsTracked ? 'Tracked' : 'Untracked' }}
+                    </mj-badge>
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="outline"
+                        Size="sm"
+                        [Pill]="true"
+                        class="gh-badge--mono"
+                        title="Default branch">
+                        <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                        {{ DefaultBranch }}
+                    </mj-badge>
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="subtle"
+                        Size="sm"
+                        [Pill]="true"
+                        title="Import Rule">
+                        <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                        {{ ImportRuleLabel }}
+                    </mj-badge>
+                </div>
+
+                <div class="gh-hero__meta">
+                    @if (HasDeliveryPolicy) {
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToDeliveryPolicy()"
+                            title="Linked Delivery Policy — click to view">
+                            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                            Delivery Policy Linked
+                        </mj-badge>
+                    } @else {
+                        <span>No Delivery Policy Linked</span>
+                    }
+                </div>
+            </div>
+
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (GitHubUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="Open repository on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>Open on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </mj-row>
+
+        <div class="gh-hero__stats">
+            <mj-metric
+                class="gh-overview-metric"
+                Label="Open Pull Requests"
+                [Value]="IsLoadingCounts ? '…' : OpenPrCount"
+                [Tone]="OpenPrCount > 0 ? 'success' : 'neutral'"
+                Size="xs"
+                Density="xs" />
+
+            <mj-metric
+                class="gh-overview-metric"
+                Label="Open Issues"
+                [Value]="IsLoadingCounts ? '…' : OpenIssueCount"
+                [Tone]="OpenIssueCount > 0 ? 'warning' : 'neutral'"
+                Size="xs"
+                Density="xs" />
+
+            <mj-metric
+                class="gh-overview-metric gh-overview-metric--mono"
+                Label="Default Branch"
+                [Value]="DefaultBranch"
+                Tone="neutral"
+                Size="xs"
+                Density="xs" />
+        </div>
+    </mj-surface>
+</mj-surface>

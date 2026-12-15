@@ -1,0 +1,40 @@
+{
+  "name": "@mj-biz-apps/tasks-github-integration-tests",
+  "type": "module",
+  "version": "6.3.0-edge.1",
+  "private": true,
+  "description": "Integration check bundles for BizApps Tasks GitHub Extension",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./checks/*": "./dist/checks/*.js"
+  },
+  "scripts": {
+    "build": "tsc && tsc-alias -f",
+    "test": "vitest run"
+  },
+  "author": "MemberJunction.com",
+  "license": "BUSL-1.1",
+  "devDependencies": {
+    "@memberjunction/core": "6.3.0-edge.4",
+    "@memberjunction/core-entities": "6.3.0-edge.4",
+    "@memberjunction/global": "6.3.0-edge.4",
+    "@memberjunction/testing-integration": "6.3.0-edge.4",
+    "@types/node": "^22.10.2",
+    "tsc-alias": "^1.8.16",
+    "typescript": "^5.9.3",
+    "vitest": "1.6.1"
+  },
+  "dependencies": {
+    "@mj-biz-apps/common-entities": ">=7.0.2 <8.0.0",
+    "@mj-biz-apps/tasks-entities": ">=7.0.0 <8.0.0",
+    "@mj-biz-apps/tasks-github-actions": "^7.0.0",
+    "@mj-biz-apps/tasks-github-core": "^7.0.0",
+    "@mj-biz-apps/tasks-github-entities": "^7.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MemberJunction/bizapps-tasks-github"
+  }
+}

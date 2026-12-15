@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "push": {
+    "autoCreateMissingRecords": true
+  },
+  "directoryOrder": [
+    "entities",
+    "entity-relationships",
+    "action-categories",
+    "actions",
+    "prompts",
+    "task-types",
+    "chief-of-staff-skills",
+    "rhythm-templates",
+    "tasks-nav-items",
+    "components"
+  ],
+  "emitSyncNotes": false,
+  "sqlLogging": {
+    "enabled": true,
+    "outputDirectory": "./sql_logging",
+    "formatAsMigration": true,
+    "filterPatterns": [
+      "*spCreateAIPromptRun*",
+      "*spUpdateAIPromptRun*"
+    ],
+    "filterType": "exclude"
+  }
+}

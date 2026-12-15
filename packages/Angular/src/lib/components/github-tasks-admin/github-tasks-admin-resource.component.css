@@ -1,0 +1,316 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.gh-admin-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1);
+    padding: var(--mj-space-0-5);
+    background: var(--mj-bg-surface-sunken);
+    border: 1px solid var(--mj-border-subtle);
+    border-radius: var(--mj-radius-md);
+}
+
+.gh-admin-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+    padding: var(--mj-space-1-5) var(--mj-space-3);
+    border: none;
+    border-radius: var(--mj-radius-sm);
+    background: transparent;
+    color: var(--mj-text-secondary);
+    font-size: var(--mj-text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.gh-admin-tab-btn:hover {
+    color: var(--mj-text-primary);
+}
+
+.gh-admin-tab-btn:focus-visible {
+    outline: 2px solid var(--mj-brand-primary);
+    outline-offset: 2px;
+}
+
+.gh-admin-tab-btn.active {
+    background: var(--mj-bg-surface-card);
+    color: var(--mj-text-primary);
+    box-shadow: var(--mj-shadow-xs);
+    font-weight: 600;
+}
+
+.gh-admin-filter-chips {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+}
+
+.gh-admin-banner {
+    margin-bottom: var(--mj-space-4);
+}
+
+.gh-admin-banner-row {
+    width: 100%;
+    padding: 0;
+    min-height: 0;
+    border: 0;
+}
+
+.gh-admin-banner-close {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: var(--mj-space-1);
+}
+
+.gh-admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--mj-space-3);
+    margin-bottom: var(--mj-space-4);
+}
+
+.gh-admin-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-4);
+}
+
+.gh-surface-title {
+    font-size: var(--mj-text-sm);
+    font-weight: 600;
+    color: var(--mj-text-primary);
+}
+
+.gh-repo-surface-footer,
+.gh-webhook-surface-footer {
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
+}
+
+.gh-repo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--mj-space-4);
+}
+
+.gh-repo-card.untracked {
+    opacity: 0.82;
+}
+
+.gh-repo-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mj-space-2-5);
+}
+
+.gh-repo-title-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--mj-space-1-5);
+    min-width: 0;
+}
+
+.gh-repo-fullname {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+    font-size: var(--mj-text-base);
+    font-weight: 600;
+    color: var(--mj-text-primary);
+    text-decoration: none;
+    word-break: break-word;
+}
+
+.gh-repo-fullname:hover {
+    color: var(--mj-brand-primary);
+    text-decoration: underline;
+}
+
+.gh-ext-icon {
+    font-size: 0.72em;
+    color: var(--mj-text-muted);
+}
+
+.gh-repo-meta-grid {
+    gap: var(--mj-space-1);
+}
+
+.gh-repo-meta-row {
+    width: 100%;
+    padding-inline: 0;
+    padding-block: var(--mj-space-1);
+    min-height: 0;
+    border: 0;
+}
+
+.gh-meta-label {
+    font-size: var(--mj-text-xs);
+    font-weight: 600;
+    color: var(--mj-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.gh-meta-value {
+    font-size: var(--mj-text-sm);
+    color: var(--mj-text-secondary);
+}
+
+.gh-select {
+    padding: var(--mj-space-1) var(--mj-space-2-5);
+    border-radius: var(--mj-radius-sm);
+    border: 1px solid var(--mj-border-default);
+    background: var(--mj-bg-surface);
+    color: var(--mj-text-primary);
+    font-size: var(--mj-text-sm);
+}
+
+.gh-repo-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mj-space-2);
+}
+
+.gh-identity-card,
+.gh-webhook-callout {
+    max-width: 760px;
+}
+
+.gh-identity-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--mj-space-3);
+}
+
+.gh-identity-body {
+    gap: var(--mj-space-4);
+}
+
+.gh-card-title {
+    margin: 0;
+    font-size: var(--mj-text-lg);
+    font-weight: 600;
+    color: var(--mj-text-primary);
+}
+
+.gh-card-subtitle {
+    margin: var(--mj-space-1-5) 0 0;
+    font-size: var(--mj-text-sm);
+    color: var(--mj-text-secondary);
+    line-height: 1.5;
+}
+
+.gh-identity-details {
+    gap: var(--mj-space-1);
+}
+
+.gh-identity-detail-row {
+    padding-inline: 0;
+    padding-block: var(--mj-space-1);
+    min-height: 0;
+    border: 0;
+}
+
+.gh-identity-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-3-5);
+}
+
+.gh-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mj-space-1-5);
+}
+
+.gh-field-group label {
+    font-size: var(--mj-text-sm);
+    font-weight: 600;
+    color: var(--mj-text-primary);
+}
+
+.gh-input-prefix-wrap {
+    display: flex;
+    align-items: stretch;
+    max-width: 360px;
+    border: 1px solid var(--mj-border-default);
+    border-radius: var(--mj-radius-md);
+    background: var(--mj-bg-surface);
+    overflow: hidden;
+}
+
+.gh-input-prefix {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--mj-space-2-5);
+    background: var(--mj-bg-surface-sunken);
+    color: var(--mj-text-muted);
+    border-right: 1px solid var(--mj-border-subtle);
+    font-family: var(--mj-font-mono);
+}
+
+.gh-text-input {
+    flex: 1;
+    border: none;
+    padding: var(--mj-space-2) var(--mj-space-2-5);
+    background: transparent;
+    color: var(--mj-text-primary);
+    font-size: var(--mj-text-sm);
+    outline: none;
+}
+
+.gh-field-hint {
+    margin: 0;
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
+}
+
+.gh-field-error {
+    margin: 0;
+    font-size: var(--mj-text-xs);
+    font-weight: 600;
+    color: var(--mj-status-error-text);
+}
+
+.gh-form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--mj-space-2-5);
+}
+
+.gh-webhook-table-wrap {
+    overflow-x: auto;
+}
+
+.gh-webhook-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--mj-text-sm);
+}
+
+.gh-webhook-table th,
+.gh-webhook-table td {
+    padding: var(--mj-space-2-5) var(--mj-space-3-5);
+    text-align: left;
+    border-bottom: 1px solid var(--mj-border-subtle);
+}
+
+.gh-webhook-table th {
+    font-size: var(--mj-text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--mj-text-muted);
+    background: var(--mj-bg-surface-sunken);
+}

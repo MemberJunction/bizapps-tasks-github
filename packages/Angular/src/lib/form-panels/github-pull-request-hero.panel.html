@@ -1,0 +1,110 @@
+<mj-surface Level="bare" [Frameless]="true" Padding="none">
+    <mj-surface Level="base" Padding="md" Radius="surface" class="gh-hero">
+        <mj-row Density="md" class="gh-hero__header">
+            <div mjRowLeading class="gh-hero__avatar">
+                <i class="fa-solid fa-code-pull-request" aria-hidden="true"></i>
+            </div>
+
+            <div mjRowContent class="gh-hero__copy">
+                <div class="gh-hero__title-row">
+                    <h2 class="gh-hero__title">{{ PrNumberLabel }}: {{ Title }}</h2>
+                    <mj-badge
+                        [Tone]="State === 'open' ? 'success' : State === 'merged' ? 'merged' : State === 'closed' ? 'error' : 'neutral'"
+                        Variant="subtle"
+                        Size="sm"
+                        [Dot]="true"
+                        [Pill]="true">
+                        {{ StateLabel }}
+                    </mj-badge>
+
+                    <mj-badge
+                        Tone="neutral"
+                        Variant="outline"
+                        Size="sm"
+                        [Pill]="true"
+                        class="gh-badge--mono"
+                        title="Branch Flow: Head → Base">
+                        <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+                        {{ BranchFlow }}
+                    </mj-badge>
+
+                    @if (ShortHeadSha) {
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            [Pill]="true"
+                            class="gh-badge--mono"
+                            title="Head commit SHA">
+                            <i class="fa-solid fa-code-commit" aria-hidden="true"></i>
+                            <code>{{ ShortHeadSha }}</code>
+                        </mj-badge>
+                    }
+                </div>
+
+                <div class="gh-hero__meta">
+                    <span class="gh-diff-summary" title="Diff additions, deletions, and changed files">
+                        <span class="gh-diff-add">+{{ Additions }}</span>
+                        <span class="gh-diff-sep">/</span>
+                        <span class="gh-diff-del">-{{ Deletions }}</span>
+                        <span class="gh-diff-files">({{ ChangedFiles }} {{ ChangedFiles === 1 ? 'file' : 'files' }})</span>
+                        <span class="gh-diff-bar-container" aria-hidden="true">
+                            <span class="gh-diff-bar-add" [style.width.%]="AddPercent"></span>
+                            <span class="gh-diff-bar-del" [style.width.%]="DelPercent"></span>
+                        </span>
+                    </span>
+
+                    @if (ChecksStatus) {
+                        <mj-badge
+                            [Tone]="ChecksStatus === 'Passing' ? 'success' : ChecksStatus === 'Failing' ? 'error' : 'warning'"
+                            Variant="subtle"
+                            Size="sm"
+                            [Icon]="ChecksStatus === 'Passing' ? 'check' : ChecksStatus === 'Failing' ? 'alert-triangle' : 'activity'"
+                            [Pill]="true">
+                            Checks: {{ ChecksStatus }}
+                        </mj-badge>
+                    }
+
+                    @if (ReviewDecision) {
+                        <mj-badge
+                            Tone="neutral"
+                            Variant="subtle"
+                            Size="sm"
+                            Icon="user"
+                            [Pill]="true">
+                            Review: {{ ReviewDecision }}
+                        </mj-badge>
+                    }
+
+                    @for (task of LinkedTasks; track task.TaskID) {
+                        <mj-badge
+                            Tone="info"
+                            Variant="outline"
+                            Size="sm"
+                            [Pill]="true"
+                            [Interactive]="true"
+                            (Activated)="NavigateToTask(task.TaskID)"
+                            title="Linked Work-Bus Task — click to view">
+                            <i class="fa-solid fa-link" aria-hidden="true"></i>
+                            Task: {{ task.TaskName }}
+                        </mj-badge>
+                    }
+                </div>
+            </div>
+
+            <div mjRowTrailing class="gh-hero__actions">
+                @if (HtmlUrl) {
+                    <button
+                        type="button"
+                        class="gh-btn-external"
+                        (click)="OpenOnGitHub()"
+                        title="View Pull Request on GitHub.com">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                        <span>View PR on GitHub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </mj-row>
+    </mj-surface>
+</mj-surface>

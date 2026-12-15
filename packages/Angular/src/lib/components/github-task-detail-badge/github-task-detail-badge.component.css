@@ -1,0 +1,118 @@
+:host {
+    display: block;
+    --mj-tone-merged-text: var(--mj-brand-primary);
+    --mj-tone-merged-bg: color-mix(in srgb, var(--mj-brand-primary) 12%, var(--mj-bg-surface-card));
+    --mj-tone-merged-border: color-mix(in srgb, var(--mj-brand-primary) 30%, var(--mj-border-default));
+}
+
+.gh-badge-loading,
+.gh-badge-error {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--mj-space-2);
+    font-size: var(--mj-text-xs);
+}
+
+.gh-badge-loading {
+    color: var(--mj-text-secondary);
+}
+
+.gh-badge-error {
+    color: var(--mj-status-error-text);
+}
+
+.gh-badge-card {
+    gap: var(--mj-space-2);
+}
+
+.gh-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mj-space-2);
+}
+
+.gh-badge-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+    font-size: var(--mj-text-sm);
+    color: var(--mj-text-primary);
+}
+
+.gh-chip-branch code {
+    font-family: var(--mj-font-mono);
+    font-size: var(--mj-text-xs);
+    font-weight: 500;
+}
+
+.gh-diff-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1);
+    padding: var(--mj-space-0-5) var(--mj-space-2);
+    border-radius: var(--mj-radius-sm);
+    background: var(--mj-bg-surface-sunken);
+    border: 1px solid var(--mj-border-subtle);
+    font-family: var(--mj-font-mono);
+    font-size: var(--mj-text-xs);
+    font-weight: 600;
+}
+
+.gh-diff-add {
+    color: var(--mj-status-success);
+}
+
+.gh-diff-sep,
+.gh-diff-files {
+    color: var(--mj-text-muted);
+    font-weight: 400;
+}
+
+.gh-diff-del {
+    color: var(--mj-status-error);
+}
+
+.gh-external-link {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+    font-size: var(--mj-text-xs);
+    font-weight: 600;
+    color: var(--mj-brand-primary);
+    text-decoration: none;
+}
+
+.gh-external-link:hover {
+    text-decoration: underline;
+}
+
+.gh-external-link:focus-visible {
+    outline: 2px solid var(--mj-brand-primary);
+    outline-offset: 2px;
+    border-radius: var(--mj-radius-sm);
+}
+
+.gh-badge-labels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mj-space-1-5);
+}
+
+.gh-ownership-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mj-space-1-5);
+    padding-top: var(--mj-space-1-5);
+    border-top: 1px solid var(--mj-border-subtle);
+    font-size: var(--mj-text-xs);
+    color: var(--mj-text-muted);
+    line-height: 1.4;
+}
+
+.gh-ownership-banner mj-icon {
+    margin-top: 2px;
+}
