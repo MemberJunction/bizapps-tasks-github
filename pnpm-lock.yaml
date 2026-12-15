@@ -33,10 +33,10 @@ importers:
   packages/Actions:
     dependencies:
       '@mj-biz-apps/tasks-github-core':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Core
       '@mj-biz-apps/tasks-github-entities':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Entities
     devDependencies:
       '@memberjunction/actions':
@@ -76,7 +76,7 @@ importers:
   packages/Angular:
     dependencies:
       '@mj-biz-apps/tasks-github-entities':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Entities
       rxjs:
         specifier: ^7.8.2
@@ -158,7 +158,7 @@ importers:
   packages/Core:
     dependencies:
       '@mj-biz-apps/tasks-github-entities':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Entities
     devDependencies:
       '@memberjunction/ai-core-plus':
@@ -235,13 +235,13 @@ importers:
         specifier: '>=7.0.0 <8.0.0'
         version: 7.0.0(@memberjunction/core@6.3.0-edge.4)(@memberjunction/global@6.3.0-edge.4)(@mj-biz-apps/common-entities@7.0.2(@memberjunction/core@6.3.0-edge.4)(@memberjunction/global@6.3.0-edge.4))
       '@mj-biz-apps/tasks-github-actions':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Actions
       '@mj-biz-apps/tasks-github-core':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Core
       '@mj-biz-apps/tasks-github-entities':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Entities
     devDependencies:
       '@memberjunction/core':
@@ -272,13 +272,13 @@ importers:
   packages/Server:
     dependencies:
       '@mj-biz-apps/tasks-github-actions':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Actions
       '@mj-biz-apps/tasks-github-core':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Core
       '@mj-biz-apps/tasks-github-entities':
-        specifier: ^6.3.0-edge.1
+        specifier: ^7.0.0
         version: link:../Entities
       class-validator:
         specifier: ^0.14.3
@@ -8849,7 +8849,7 @@ packages:
     engines: {node: '>=20'}
 
   xlsx@https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz:
-    resolution: {tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
+    resolution: {integrity: sha512-oLDq3jw7AcLqKWH2AhCpVTZl8mf6X2YReP+Neh0SJUzV/BdZYjth94tG5toiMB1PPrYtxOCfaoUCkvtuH+3AJA==, tarball: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz}
     version: 0.20.3
     engines: {node: '>=0.8'}
     hasBin: true
