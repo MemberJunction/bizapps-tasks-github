@@ -32,7 +32,7 @@ interface ParsedMirrorLabelObject {
 
 const SAFE_SQL_IDENTIFIER_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
-export interface ConnectorGitHubMirrorOptions {
+export interface ConnectorGitHubMirrorOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     companyId?: string | null;
 }
 

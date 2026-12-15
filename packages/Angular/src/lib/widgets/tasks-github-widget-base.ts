@@ -50,7 +50,7 @@ export type TasksGitHubWidgetSurface = TasksGitHubWidgetHostSurface | 'mobile';
  * while also carrying catalog metadata (`id`, `category`, `classRegistrationKey`,
  * `supportedSurfaces`, `defaultSpan`, and `sourceApp`).
  */
-export interface TasksGitHubWidgetDiscoveryMetadata extends WidgetDiscoveryMetadata {
+export interface TasksGitHubWidgetDiscoveryMetadata extends WidgetDiscoveryMetadata {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     readonly id: string;
     readonly title: string;
     readonly description: string;

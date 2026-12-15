@@ -11,13 +11,13 @@ import { resolveDefaultWebhookContextUser } from './webhookMiddleware.js';
 export const DEFAULT_PILOT_GITHUB_WEBHOOK_PATH = '/webhooks/github';
 export const DEFAULT_PILOT_MAX_WEBHOOK_BODY_BYTES = DEFAULT_GITHUB_TASKS_LIMITS.Webhook.MaxBodyBytes;
 
-export interface GitHubWebhookHealthPayload {
+export interface GitHubWebhookHealthPayload {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     status: 'ok';
     endpoint: string;
     secretConfigured: boolean;
 }
 
-export interface GitHubWebhookDeliveryResponsePayload {
+export interface GitHubWebhookDeliveryResponsePayload {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     ok: boolean;
     status?: 'synced' | 'ignored' | 'accepted' | 'invalid_signature' | 'validation_error';
     deliveryId?: string | null;
@@ -30,7 +30,7 @@ export type GitHubWebhookBootstrapJsonPayload =
     | GitHubWebhookDeliveryResponsePayload
     | Record<string, string | number | boolean | null | undefined>;
 
-export interface IGitHubWebhookRequest {
+export interface IGitHubWebhookRequest {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     headers: Record<string, string | string[] | undefined>;
     rawBody?: Buffer | string;
     body?: Buffer | string | Record<string, string | number | boolean | null>;
@@ -39,7 +39,7 @@ export interface IGitHubWebhookRequest {
     on?: (event: 'data' | 'end' | 'error', listener: (arg?: Buffer | string | Error) => void) => void;
 }
 
-export interface IGitHubWebhookResponse {
+export interface IGitHubWebhookResponse {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     status(code: number): IGitHubWebhookResponse;
     json(payload: GitHubWebhookBootstrapJsonPayload): void;
 }
@@ -54,12 +54,12 @@ export type GitHubWebhookRouteHandler = (
  * {@link MountGitHubWebhookEndpoint}. Compatible with `express.Application` and `express.Router`
  * without requiring `@types/express` in consumer packages.
  */
-export interface IGitHubWebhookHostApp {
+export interface IGitHubWebhookHostApp {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     get(path: string, ...handlers: GitHubWebhookRouteHandler[]): void;
     post(path: string, ...handlers: GitHubWebhookRouteHandler[]): void;
 }
 
-export interface GitHubWebhookMountOptions {
+export interface GitHubWebhookMountOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     /**
      * Base webhook route path to mount on `app`.
      * Registers `POST <path>` for GitHub webhook deliveries and `GET <path>/health` for readiness checks.
@@ -105,7 +105,7 @@ export interface GitHubWebhookMountOptions {
     provider?: IMetadataProvider & IRunViewProvider;
 }
 
-export interface MountedGitHubWebhookEndpoint {
+export interface MountedGitHubWebhookEndpoint {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     endpoint: string;
     healthEndpoint: string;
     maxBodyBytes: number;

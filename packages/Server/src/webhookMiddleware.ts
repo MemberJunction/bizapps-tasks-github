@@ -21,7 +21,7 @@ import {
 export const DEFAULT_GITHUB_WEBHOOK_SUBPATH = '/webhooks/github/tasks';
 export const GITHUB_TASKS_WEBHOOK_DRIVER_CLASS = 'GitHubTasksWebhookServerExtension';
 
-export interface GitHubWebhookHttpRequest {
+export interface GitHubWebhookHttpRequest {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     headers: Record<string, string | string[] | undefined>;
     rawBody?: string | Buffer;
     body?: string | Buffer | Record<string, string | number | boolean | null>;
@@ -30,19 +30,19 @@ export interface GitHubWebhookHttpRequest {
     on?: (event: 'data' | 'end' | 'error', listener: (arg?: Buffer | Error) => void) => void;
 }
 
-export interface GitHubWebhookHttpResponse {
+export interface GitHubWebhookHttpResponse {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     status(code: number): GitHubWebhookHttpResponse;
     json(payload: Record<string, string | boolean | null | undefined>): void;
 }
 
-export interface ExpressLikeWebhookApp {
+export interface ExpressLikeWebhookApp {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     post(
         path: string,
         ...handlers: Array<(req: GitHubWebhookHttpRequest, res: GitHubWebhookHttpResponse) => void | Promise<void>>
     ): void;
 }
 
-export interface CreateGitHubTasksWebhookHandlerOptions {
+export interface CreateGitHubTasksWebhookHandlerOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     resolveContextUser?: () => UserInfo | undefined | Promise<UserInfo | undefined>;
     configuredUserEmail?: string;
     webhookSecret?: string;
@@ -52,7 +52,7 @@ export interface CreateGitHubTasksWebhookHandlerOptions {
     provider?: IMetadataProvider & IRunViewProvider;
 }
 
-export interface RegisterGitHubTasksWebhookRouteOptions extends CreateGitHubTasksWebhookHandlerOptions {
+export interface RegisterGitHubTasksWebhookRouteOptions extends CreateGitHubTasksWebhookHandlerOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     /**
      * Subpath relative to MJAPI's base path (passed to `ApiRoute(subpath)`).
      * Defaults to `'/webhooks/github/tasks'`.
@@ -76,7 +76,7 @@ function readHeader(headers: Record<string, string | string[] | undefined>, key:
  * on `req.rawBody` so `X-Hub-Signature-256` HMAC verification succeeds even when global `express.json()`
  * runs ahead of the webhook handler.
  */
-export function captureRawBodyVerify(
+export function captureRawBodyVerify(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     req: GitHubWebhookHttpRequest,
     _res: GitHubWebhookHttpResponse,
     buf: Buffer,
@@ -119,7 +119,7 @@ async function readStreamRawBody(req: GitHubWebhookHttpRequest, maxBodyBytes: nu
  *
  * Never falls back to an arbitrary index in `UserCache.Instance.Users`.
  */
-export async function resolveDefaultWebhookContextUser(
+export async function resolveDefaultWebhookContextUser(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     configuredUserEmail?: string,
 ): Promise<UserInfo | undefined> {
     const candidate = (configuredUserEmail ?? process.env.GITHUB_WEBHOOK_USER_EMAIL ?? '').trim();
@@ -140,7 +140,7 @@ export async function resolveDefaultWebhookContextUser(
  * Creates an Express-compatible HTTP POST handler for GitHub webhooks (`issues`, `pull_request`,
  * `pull_request_review`) with fail-closed `X-Hub-Signature-256` verification.
  */
-export function createGitHubTasksWebhookHandler(
+export function createGitHubTasksWebhookHandler(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     options: CreateGitHubTasksWebhookHandlerOptions = {},
 ): (req: GitHubWebhookHttpRequest, res: GitHubWebhookHttpResponse) => Promise<void> {
     return async (req: GitHubWebhookHttpRequest, res: GitHubWebhookHttpResponse): Promise<void> => {
@@ -262,7 +262,7 @@ export function createGitHubTasksWebhookHandler(
  * Registers the GitHub Tasks webhook POST route under MJAPI's base path via `ApiRoute()`.
  * Returns the mounted route path (e.g., `'/webhooks/github/tasks'` or `'/api/webhooks/github/tasks'`).
  */
-export function registerGitHubTasksWebhookRoute(
+export function registerGitHubTasksWebhookRoute(  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
     app: ExpressLikeWebhookApp,
     options: RegisterGitHubTasksWebhookRouteOptions = {},
 ): string {

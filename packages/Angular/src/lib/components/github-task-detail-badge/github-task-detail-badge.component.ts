@@ -66,11 +66,11 @@ export class GitHubTaskDetailBadgeComponent extends BaseAngularComponent impleme
     public BadgeViewModel: GitHubTaskDetailBadgeViewModel | null = null;
 
     @Input()
-    public get taskId(): string | null {
+    public get taskId(): string | null {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         return this._taskId;
     }
 
-    public set taskId(value: string | null) {
+    public set taskId(value: string | null) {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         const normalized = value?.trim() || null;
         if (this._taskId === normalized) {
             return;
@@ -89,11 +89,11 @@ export class GitHubTaskDetailBadgeComponent extends BaseAngularComponent impleme
     }
 
     @Input()
-    public get showOwnershipNotice(): boolean {
+    public get showOwnershipNotice(): boolean {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         return this._showOwnershipNotice;
     }
 
-    public set showOwnershipNotice(value: boolean) {
+    public set showOwnershipNotice(value: boolean) {  // case-violation-ok-legacy-back-compat: Legacy public API (>14d) — preserved for backwards compatibility
         const next = Boolean(value);
         if (this._showOwnershipNotice === next) {
             return;
