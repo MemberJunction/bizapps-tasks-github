@@ -23,7 +23,9 @@
 // workspace's package.json, whatever their platform.
 //
 // @angular/* and rxjs stay external: the host provides them and they are browser code by design.
-// Everything else, MemberJunction included, is bundled, as in the host.
+// Everything else, MemberJunction included, is bundled, as in the host. The options (externals and
+// loaders) match the browser-bundle test aidp-next runs on its own Explorer, so a pass here predicts
+// a pass there.
 //
 // Run after `pnpm run build:packages` (it reads each package's dist).
 // Usage:  node .github/scripts/check-client-bundle.mjs [repo-root]
@@ -91,7 +93,7 @@ async function bundleForBrowser(entry) {
   try {
     await esbuild.build({
       entryPoints: [entry], bundle: true, platform: 'browser', format: 'esm', write: false,
-      logLevel: 'silent', external: EXTERNAL,
+      logLevel: 'silent', external: EXTERNAL, loader: { '.css': 'empty', '.html': 'text' },
     });
     return [];
   } catch (error) {
