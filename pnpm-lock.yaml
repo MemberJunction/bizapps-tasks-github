@@ -14,6 +14,9 @@ importers:
       '@memberjunction/cli':
         specifier: 6.3.0-edge.4
         version: 6.3.0-edge.4(@aws-sdk/credential-provider-node@3.973.0)(@aws-sdk/credential-providers@3.1190.0)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@smithy/signature-v4@5.7.6)(@types/node@26.6.6)(axios@1.21.1)(chokidar@3.6.0)(encoding@0.1.14)(playwright@1.65.0)(socks@2.8.10)(typescript@5.9.3)(vitest@1.6.1(@types/node@26.6.6)(jsdom@26.1.0))(ws@8.23.2)
+      esbuild:
+        specifier: 0.25.12
+        version: 0.25.12
       tsc-alias:
         specifier: ^1.8.16
         version: 1.9.10
@@ -26178,7 +26181,6 @@ snapshots:
       '@esbuild/win32-arm64': 0.25.12
       '@esbuild/win32-ia32': 0.25.12
       '@esbuild/win32-x64': 0.25.12
-    optional: true
 
   escalade@3.2.0: {}
 
