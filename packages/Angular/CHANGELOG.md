@@ -1,5 +1,11 @@
 # @mj-biz-apps/tasks-github-ng
 
+## 7.0.1
+
+### Patch Changes
+
+- @mj-biz-apps/tasks-github-entities@7.0.1
+
 ## 7.0.0
 
 ### Major Changes

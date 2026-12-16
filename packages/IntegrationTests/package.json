@@ -29,9 +29,9 @@
   "dependencies": {
     "@mj-biz-apps/common-entities": ">=7.0.2 <8.0.0",
     "@mj-biz-apps/tasks-entities": ">=7.0.0 <8.0.0",
-    "@mj-biz-apps/tasks-github-actions": "^7.0.0",
-    "@mj-biz-apps/tasks-github-core": "^7.0.0",
-    "@mj-biz-apps/tasks-github-entities": "^7.0.0"
+    "@mj-biz-apps/tasks-github-actions": "^7.0.1",
+    "@mj-biz-apps/tasks-github-core": "^7.0.1",
+    "@mj-biz-apps/tasks-github-entities": "^7.0.1"
   },
   "repository": {
     "type": "git",
