@@ -12,6 +12,11 @@ on:
 permissions:
   contents: read
 
+# client-bundle installs and builds every package, so a new push cancels the run it supersedes.
+concurrency:
+  group: repo-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   repo-guards:
     name: 'repo: guards'
