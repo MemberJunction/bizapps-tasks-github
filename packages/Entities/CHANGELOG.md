@@ -1,5 +1,7 @@
 # @mj-biz-apps/tasks-github-entities
 
+## 7.0.1
+
 ## 7.0.0
 
 ### Major Changes

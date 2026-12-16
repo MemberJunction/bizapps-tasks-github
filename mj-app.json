@@ -4,7 +4,7 @@
   "name": "mj-bizapps-tasks-github",
   "displayName": "BizApps Tasks — GitHub Extension",
   "description": "Extends BizApps Tasks with GitHub Issue and Pull Request IS-A task subtypes, pull-ownership sync, webhook handlers, Field Suggestion planning inference, and Chief of Staff / Software Factory GitHub skills.",
-  "version": "7.0.0",
+  "version": "7.0.1",
   "publisher": {
     "name": "MemberJunction",
     "email": "info@memberjunction.com",
