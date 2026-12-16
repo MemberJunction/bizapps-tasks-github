@@ -45,6 +45,10 @@
       {
         "name": "@mj-biz-apps/tasks-github-actions",
         "role": "actions"
+      },
+      {
+        "name": "@mj-biz-apps/tasks-github-core",
+        "role": "library"
       }
     ],
     "client": [
@@ -57,10 +61,6 @@
     "shared": [
       {
         "name": "@mj-biz-apps/tasks-github-entities",
-        "role": "library"
-      },
-      {
-        "name": "@mj-biz-apps/tasks-github-core",
         "role": "library"
       }
     ]

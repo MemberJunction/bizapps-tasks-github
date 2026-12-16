@@ -21,6 +21,12 @@ This repository (`MemberJunction/bizapps-tasks-github`) implements the MemberJun
 - `@memberjunction/*` and sibling `@mj-biz-apps/*` packages MUST be declared as caret/range `peerDependencies` (and pinned in `devDependencies`), **never** as runtime `dependencies` (except intra-repo `@mj-biz-apps/tasks-github-*` dependencies).
 - Always run `node ./.github/scripts/check-dependency-model.mjs` and `node ./.github/scripts/check-caret-pins.mjs` after touching any `package.json`.
 
+### Manifest tiers (`mj-app.json` `packages`)
+- The host's Explorer bundles every `client` package and every `shared` package for the browser. One Node built-in in that graph (`node:crypto`, `fs`, or a server package such as `@memberjunction/ai-prompts`) fails the host's whole Explorer build.
+- **A package that reaches Node is never listed under `shared` or `client`.** List a Node-only library under `server` with `"role": "library"`, as `@mj-biz-apps/tasks-github-core` is. `shared` is only for packages both tiers import and that run in a browser (`@mj-biz-apps/tasks-github-entities`).
+- Do not use `"platform": "node"` under `shared` instead: MJ 6.3 still pins every `shared` package in the client workspace's `package.json`.
+- CI enforces this: after `pnpm run build:packages`, `node ./.github/scripts/check-client-bundle.mjs` bundles every client-tier package with esbuild for the browser. Release 7.0.0 listed core under `shared` and broke aidp-next's Explorer build (BlueCypress/aidp-next#512).
+
 ## Build, Test & Guard Commands
 
 ```bash
@@ -41,6 +47,8 @@ node ./.github/scripts/check-caret-pins.mjs
 ./.github/scripts/validate-migration-filenames.sh
 node ./.github/scripts/check-migration-entityfield-sequence.mjs
 node ./.github/scripts/check-migration-no-prune.mjs
+node ./.github/scripts/check-client-bundle.mjs --self-test
+node ./.github/scripts/check-client-bundle.mjs   # after build:packages
 ```
 
 ## Critical Coding Standards
