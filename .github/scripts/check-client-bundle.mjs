@@ -14,8 +14,8 @@
 // reach the browser with MJ's own `PackageRunsOnTier`, so it routes exactly as `mj app install`
 // does. Then it bundles each one's built `main` with esbuild for the browser, as Explorer does,
 // and fails on any error. It bundles rather than greps for `node:` imports because the danger is
-// usually transitive: core's own `@memberjunction/ai-prompts` import is clean text and pulls ~30 of
-// the 36 failures.
+// usually transitive: of the 35 errors in core 7.0.0's own browser bundle, 6 come from core's files
+// and 29 from its dependencies, which a grep of this repo cannot see.
 //
 // Fix a failure by moving the package to `packages.server` (a Node-only library), or by moving
 // the Node-only code out of a package the browser needs. Do not mark a Node-only package
