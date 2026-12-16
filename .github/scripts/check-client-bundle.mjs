@@ -31,12 +31,14 @@
 // Usage:  node .github/scripts/check-client-bundle.mjs [repo-root]
 //         node .github/scripts/check-client-bundle.mjs --self-test
 // Exit:   0 = every client-tier package bundles, 1 = at least one does not,
-//         2 = misconfiguration (invalid manifest, package not in this repo, not built).
+//         2 = misconfiguration (bad argument, invalid manifest, package not in this repo, not built,
+//             or an entry field other than `main` that the check cannot follow).
 // ==============================================================================
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -58,17 +60,30 @@ async function loadOpenAppEngine() {
   return import(pathToFileURL(cliRequire.resolve('@memberjunction/open-app-engine')).href);
 }
 
-/** The packages in `<root>/packages/*`, by name: `{ dir, main }`. */
+/**
+ * Entry fields a browser bundler reads before `main`. The check bundles `main`; if a client-tier
+ * package declares one of these, Explorer may bundle a different file, so the check refuses to guess.
+ */
+const BROWSER_ENTRY_FIELDS = ['exports', 'browser', 'module'];
+
+/** The packages in `<root>/packages/*`, by name: `{ dir, main, entryFields }`. None if there is no `packages/`. */
 function findWorkspacePackages(root) {
   const packagesDir = join(root, 'packages');
   const byName = new Map();
+  if (!existsSync(packagesDir)) {
+    return byName;
+  }
   for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
     const manifestPath = join(packagesDir, entry.name, 'package.json');
     if (!entry.isDirectory() || !existsSync(manifestPath)) {
       continue;
     }
     const pkg = JSON.parse(readFileSync(manifestPath, 'utf8'));
-    byName.set(pkg.name, { dir: join(packagesDir, entry.name), main: pkg.main ?? 'index.js' });
+    byName.set(pkg.name, {
+      dir: join(packagesDir, entry.name),
+      main: pkg.main ?? 'index.js',
+      entryFields: BROWSER_ENTRY_FIELDS.filter((field) => pkg[field] !== undefined),
+    });
   }
   return byName;
 }
@@ -109,12 +124,17 @@ async function bundleForBrowser(entry) {
 
 /** Checks every client-tier package of the app at `root`; returns `{ name, problems }[]` for failures. */
 export async function CheckRepo(root) {
+  const clientTier = await ListClientTierPackages(root);
   const workspace = findWorkspacePackages(root);
   const failures = [];
-  for (const name of await ListClientTierPackages(root)) {
+  for (const name of clientTier) {
     const pkg = workspace.get(name);
     if (!pkg) {
       throw new SetupError(`${name} is in mj-app.json but not in packages/: fix the manifest entry.`);
+    }
+    if (pkg.entryFields.length > 0) {
+      throw new SetupError(`${name} declares ${pkg.entryFields.join(', ')} in package.json. This check bundles \`main\` only, `
+        + 'and Explorer may resolve a different entry: teach the check to resolve the entry the way a browser bundler does.');
     }
     const entry = join(pkg.dir, pkg.main);
     if (!existsSync(entry)) {
@@ -155,6 +175,16 @@ const NODE_ONLY = "import { createHash } from 'node:crypto';\nexport const hash 
 const BROWSER_SAFE = "export const greet = (s) => `hello ${s}`;\n";
 const BOOTSTRAP = { role: 'bootstrap', startupExport: 'LoadDemoClient' };
 
+/**
+ * The manifest every fixture starts from: self-contained, so the self-test tests the guard alone and
+ * does not break when this repo's own mj-app.json is invalid or gains fields (such as `publicPages`)
+ * that constrain `packages`.
+ */
+const FIXTURE_MANIFEST = {
+  manifestVersion: 1, name: 'demo-app', displayName: 'Demo', description: 'Self-test fixture.', version: '1.0.0',
+  publisher: { name: 'Demo' }, repository: 'https://github.com/example/demo-app', mjVersionRange: '>=6.3.0-edge.4 <6.4.0',
+};
+
 const FIXTURES = [
   { name: 'browser-safe client and shared packages pass', expect: 0, packages: {
     client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/entities', role: 'library' }] },
@@ -171,15 +201,29 @@ const FIXTURES = [
   { name: 'a shared actions package defaults to node and is not bundled', expect: 0, packages: {
     client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/actions', role: 'actions' }] },
     sources: { '@demo/ng': BROWSER_SAFE, '@demo/actions': NODE_ONLY } },
+  { name: 'a manifest package that is not in packages/ is a setup error', expect: 'setup', packages: {
+    client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/missing', role: 'library' }] },
+    sources: { '@demo/ng': BROWSER_SAFE } },
+  { name: 'a package that is not built is a setup error', expect: 'setup', packages: {
+    client: [{ name: '@demo/ng', ...BOOTSTRAP }] },
+    sources: { '@demo/ng': BROWSER_SAFE }, unbuilt: ['@demo/ng'] },
+  { name: 'an app with no packages/ folder is a setup error, not a crash', expect: 'setup', packages: {
+    client: [{ name: '@demo/ng', ...BOOTSTRAP }] }, sources: {} },
+  { name: 'a client package with an `exports` field is a setup error (entry would differ from the host)', expect: 'setup',
+    packages: { client: [{ name: '@demo/ng', ...BOOTSTRAP }] },
+    sources: { '@demo/ng': BROWSER_SAFE }, packageFields: { '@demo/ng': { exports: { '.': './dist/index.js' } } } },
 ];
 
 function writeFixture(root, fixture) {
-  const base = JSON.parse(readFileSync(join(REPO_ROOT, 'mj-app.json'), 'utf8'));
-  writeFileSync(join(root, 'mj-app.json'), JSON.stringify({ ...base, packages: fixture.packages }, null, 2));
+  writeFileSync(join(root, 'mj-app.json'), JSON.stringify({ ...FIXTURE_MANIFEST, packages: fixture.packages }, null, 2));
   for (const [name, source] of Object.entries(fixture.sources)) {
     const dir = join(root, 'packages', name.split('/')[1]);
     mkdirSync(join(dir, 'dist'), { recursive: true });
-    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, type: 'module', main: 'dist/index.js' }));
+    const fields = fixture.packageFields?.[name] ?? {};
+    writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, type: 'module', main: 'dist/index.js', ...fields }));
+    if (fixture.unbuilt?.includes(name)) {
+      continue;
+    }
     writeFileSync(join(dir, 'dist', 'index.js'), source);
     for (const [file, content] of Object.entries(fixture.extra?.[name] ?? {})) {
       writeFileSync(join(dir, 'dist', file), content);
@@ -187,13 +231,41 @@ function writeFixture(root, fixture) {
   }
 }
 
+/** The verdict `CheckRepo` gives a fixture: the number of failing packages, or 'setup' for a SetupError. */
+async function verdictFor(root) {
+  try {
+    return (await CheckRepo(root)).length;
+  } catch (error) {
+    if (error instanceof SetupError) {
+      return 'setup';
+    }
+    throw error;
+  }
+}
+
+/**
+ * Runs this script as a CLI, the way CI and people do, and returns its exit code and output. Runs it
+ * through a symlink to its folder, because macOS `/tmp` and some worktrees are symlinks, and a
+ * run-directly check that compares unresolved paths exits 0 there without checking anything.
+ */
+function runCli(linkDir, args) {
+  const result = spawnSync(process.execPath, [join(linkDir, basename(fileURLToPath(import.meta.url))), ...args], { encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+const CLI_TESTS = [
+  { name: 'run through a symlink, the CLI checks the app and exits 0', args: (app) => [app], expect: 0, mustPrint: 'bundles for the browser' },
+  { name: 'an unknown flag is a setup error (exit 2), not a path', args: () => ['--selftest'], expect: 2, mustPrint: 'Unknown argument' },
+  { name: 'a repo root that does not exist is a setup error (exit 2)', args: (app) => [join(app, 'nope')], expect: 2, mustPrint: 'does not exist' },
+];
+
 async function selfTest() {
   let failed = 0;
   for (const fixture of FIXTURES) {
     const root = mkdtempSync(join(tmpdir(), 'client-bundle-'));
     try {
       writeFixture(root, fixture);
-      const found = (await CheckRepo(root)).length;
+      const found = await verdictFor(root);
       const ok = found === fixture.expect;
       failed += ok ? 0 : 1;
       console.log(`${ok ? '✓' : '✗'} ${fixture.name} (expected ${fixture.expect}, found ${found})\n`);
@@ -201,14 +273,74 @@ async function selfTest() {
       rmSync(root, { recursive: true, force: true });
     }
   }
-  console.log(failed === 0 ? `Self-test passed: ${FIXTURES.length} fixtures.` : `Self-test FAILED: ${failed} fixture(s).`);
+  const scratch = mkdtempSync(join(tmpdir(), 'client-bundle-cli-'));
+  try {
+    const app = join(scratch, 'app');
+    mkdirSync(app);
+    writeFixture(app, FIXTURES[0]);
+    const linkDir = join(scratch, 'scripts-link');
+    symlinkSync(HERE, linkDir, 'dir');
+    for (const test of CLI_TESTS) {
+      const { status, output } = runCli(linkDir, test.args(app));
+      const ok = status === test.expect && output.includes(test.mustPrint);
+      failed += ok ? 0 : 1;
+      console.log(`${ok ? '✓' : '✗'} CLI: ${test.name} (expected exit ${test.expect}, found ${status})`);
+      if (!ok) {
+        console.log(`    output: ${output.trim().split('\n').slice(-3).join(' / ')}`);
+      }
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+  const total = FIXTURES.length + CLI_TESTS.length;
+  console.log(failed === 0 ? `\nSelf-test passed: ${total} cases.` : `\nSelf-test FAILED: ${failed} of ${total} cases.`);
   return failed === 0 ? 0 : 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const arg = process.argv[2];
+/**
+ * The run mode from the command line: `--self-test`, or a repo root (default: this repo). An unknown
+ * flag or a second argument is a setup error, so a typo such as `--selftest` is never read as a path.
+ */
+function parseArgs(args) {
+  if (args.length > 1) {
+    throw new SetupError(`Unknown argument: ${args.slice(1).join(' ')}. Usage: check-client-bundle.mjs [--self-test | repo-root]`);
+  }
+  const [arg] = args;
+  if (arg === '--self-test') {
+    return { selfTest: true };
+  }
+  if (arg?.startsWith('-')) {
+    throw new SetupError(`Unknown argument: ${arg}. Usage: check-client-bundle.mjs [--self-test | repo-root]`);
+  }
+  const root = resolve(arg ?? REPO_ROOT);
+  if (!existsSync(join(root, 'mj-app.json'))) {
+    throw new SetupError(`${join(root, 'mj-app.json')} does not exist: pass the root of an Open App repo.`);
+  }
+  return { selfTest: false, root };
+}
+
+/**
+ * True only when this file was run directly, not imported. Both sides go through realpathSync, so a
+ * script reached through a symlink (macOS `/tmp` is one) still runs. Same helper as
+ * check-dependency-model.mjs. An `argv[1]` that cannot be resolved does not name this file.
+ */
+function isDirectlyExecuted() {
+  if (process.argv[1] === undefined) {
+    return false;
+  }
+  let invokedPath;
   try {
-    process.exitCode = arg === '--self-test' ? await selfTest() : await report(resolve(arg ?? REPO_ROOT));
+    invokedPath = realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
+  return invokedPath === realpathSync(fileURLToPath(import.meta.url));
+}
+
+if (isDirectlyExecuted()) {
+  try {
+    const mode = parseArgs(process.argv.slice(2));
+    process.exitCode = mode.selfTest ? await selfTest() : await report(mode.root);
   } catch (error) {
     if (!(error instanceof SetupError)) {
       throw error;
