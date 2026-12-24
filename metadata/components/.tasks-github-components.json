@@ -3,7 +3,7 @@
     "fields": {
       "ApplicationID": "@lookup:MJ: Applications.Name=Tasks",
       "Name": "GitHubLinkedWork",
-      "Namespace": "TasksGitHub/Widgets",
+      "Namespace": "Tasks/GitHub/Widgets",
       "Version": "1.0.0",
       "Title": "GitHub Linked Work",
       "Description": "Displays synced GitHub Pull Requests and Issues linked to BizApps Tasks with state, review, and CI check badges.",
@@ -17,7 +17,7 @@
       "SupportedSurfaces": "home,dashboard,companion",
       "Specification": {
         "name": "GitHubLinkedWork",
-        "namespace": "TasksGitHub/Widgets",
+        "namespace": "Tasks/GitHub/Widgets",
         "version": "1.0.0",
         "title": "GitHub Linked Work",
         "description": "Displays synced GitHub Pull Requests and Issues linked to BizApps Tasks with state, review, and CI check badges.",
@@ -43,7 +43,7 @@
     "fields": {
       "ApplicationID": "@lookup:MJ: Applications.Name=Tasks",
       "Name": "GitHubSyncHealth",
-      "Namespace": "TasksGitHub/Widgets",
+      "Namespace": "Tasks/GitHub/Widgets",
       "Version": "1.0.0",
       "Title": "GitHub Sync Health",
       "Description": "Tracks GitHub repository coverage, @memberjunction/connector-github mirror vs. REST status, and recent webhook delivery health.",
@@ -57,7 +57,7 @@
       "SupportedSurfaces": "home,dashboard,tray,desktop-widget",
       "Specification": {
         "name": "GitHubSyncHealth",
-        "namespace": "TasksGitHub/Widgets",
+        "namespace": "Tasks/GitHub/Widgets",
         "version": "1.0.0",
         "title": "GitHub Sync Health",
         "description": "Tracks GitHub repository coverage, @memberjunction/connector-github mirror vs. REST status, and recent webhook delivery health.",
