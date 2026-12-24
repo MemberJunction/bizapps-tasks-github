@@ -13,7 +13,9 @@
     "chief-of-staff-skills",
     "rhythm-templates",
     "tasks-nav-items",
-    "components"
+    "components",
+    "user-views",
+    "resource-permissions"
   ],
   "emitSyncNotes": false,
   "sqlLogging": {
