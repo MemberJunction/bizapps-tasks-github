@@ -1,7 +1,7 @@
 {
   "name": "@mj-biz-apps/tasks-github-entities",
   "type": "module",
-  "version": "7.0.1",
+  "version": "7.1.0",
   "description": "BizApps Tasks GitHub Extension Entity Subclasses",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
