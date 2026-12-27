@@ -393,7 +393,7 @@ interface WebhookEnvelopePayload {
     check_run?: WebhookCheckPayload | null;
 }
 
-export interface HandleGitHubWebhookParams {
+export interface HandleGitHubWebhookParams {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     eventName: string;
     deliveryId?: string | null;
     signatureHeader: string;
@@ -405,7 +405,7 @@ export interface HandleGitHubWebhookParams {
     provider?: IMetadataProvider & IRunViewProvider;
 }
 
-export interface HandleGitHubWebhookResult {
+export interface HandleGitHubWebhookResult {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     status: 'synced' | 'ignored' | 'invalid_signature' | 'validation_error';
     reason?: string;
     syncResult?: SingleItemSyncResult;

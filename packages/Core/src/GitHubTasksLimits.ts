@@ -440,7 +440,7 @@ export interface GitHubTasksLimitProvenance {
     RejectedInvalidOverrides: number;
 }
 
-export interface GitHubTasksLimitsResolveOptions {
+export interface GitHubTasksLimitsResolveOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     /** Optional per-call `MjConfig` override (`null` suppresses registered MjConfig for this call). */
     mjConfig?: GitHubTasksLimitsOverride | GitHubTasksLimitsInputObject | null;
     /** Optional environment map override (`null` skips `process.env` lookup; defaults to `process.env`). */

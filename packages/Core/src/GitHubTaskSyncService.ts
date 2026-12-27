@@ -171,7 +171,7 @@ interface GitHubRestPullRequestJson {
     updated_at?: string | null;
 }
 
-export interface DefaultGitHubRestRepositoryFetcherOptions {
+export interface DefaultGitHubRestRepositoryFetcherOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     credentialId?: string | null;
     companyId?: string | null;
     useUserDelegatedAuth?: boolean;
@@ -401,7 +401,7 @@ export class DefaultGitHubRestRepositoryFetcher implements IGitHubRepositoryFetc
     }
 }
 
-export interface SyncSingleItemOptions {
+export interface SyncSingleItemOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repository: mjBizAppsTasksGitHubGitHubRepositoryEntity;
     item: NormalizedGitHubSyncItem;
     contextUser: UserInfo;
@@ -410,7 +410,7 @@ export interface SyncSingleItemOptions {
     provider?: IMetadataProvider & IRunViewProvider;
 }
 
-export interface SyncRepositoryOptions {
+export interface SyncRepositoryOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repositoryId?: string | null;
     items?: NormalizedGitHubSyncItem[];
     runInference?: boolean;

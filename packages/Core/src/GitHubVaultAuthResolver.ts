@@ -32,7 +32,7 @@ export const INSTALLATION_TOKEN_CACHE_GLOBAL_KEY = '___SINGLETON__GitHubInstalla
 
 export type GitHubPermissionLevel = 'read' | 'write' | 'admin';
 
-export interface GitHubInstallationPermissions {
+export interface GitHubInstallationPermissions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     contents?: GitHubPermissionLevel;
     issues?: GitHubPermissionLevel;
     pull_requests?: GitHubPermissionLevel;
@@ -60,7 +60,7 @@ export type GitHubVaultAuthSource =
 
 export type GitHubVaultAuthKind = 'github-app' | 'pat' | 'oauth-3lo';
 
-export interface ResolvedGitHubVaultAuth {
+export interface ResolvedGitHubVaultAuth {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     token: string;
     apiBaseUrl: string;
     source: GitHubVaultAuthSource;
@@ -70,14 +70,14 @@ export interface ResolvedGitHubVaultAuth {
     allowedRepositories?: string[];
 }
 
-export interface GitHubAppAuthConfig {
+export interface GitHubAppAuthConfig {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     appId: string;
     installationId: string;
     privateKey: string;
     apiBaseUrl?: string;
 }
 
-export interface MintGitHubInstallationTokenOptions {
+export interface MintGitHubInstallationTokenOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repositories?: string[];
     permissions?: GitHubInstallationPermissions;
     fetchImpl?: typeof fetch;
@@ -86,7 +86,7 @@ export interface MintGitHubInstallationTokenOptions {
     limits?: GitHubTasksLimitsOverride;
 }
 
-export interface ResolveGitHubVaultAuthOptions {
+export interface ResolveGitHubVaultAuthOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     credentialId?: string | null;
     credentialName?: string | null;
     companyId?: string | null;
@@ -99,7 +99,7 @@ export interface ResolveGitHubVaultAuthOptions {
     env?: NodeJS.ProcessEnv;
 }
 
-export interface ResolveGitHubWebhookSecretOptions {
+export interface ResolveGitHubWebhookSecretOptions {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     explicitSecret?: string | null;
     credentialId?: string | null;
     contextUser?: UserInfo;

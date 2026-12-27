@@ -18,7 +18,7 @@ import type {
 export type FieldOwnerSystem = 'GitHub' | 'Tasks';
 export type FieldSyncDirection = 'Pull' | 'NeverPushed' | 'NotSynced';
 
-export interface SyncItemValidationResult {
+export interface SyncItemValidationResult {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     valid: boolean;
     error?: string;
     item?: NormalizedGitHubSyncItem;
@@ -38,7 +38,7 @@ export type CandidateSyncItemInput =
           | NormalizedGitHubUserRef[]
       >;
 
-export interface FieldOwnershipRule {
+export interface FieldOwnershipRule {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     readonly fieldKey: string;
     readonly owner: FieldOwnerSystem;
     readonly direction: FieldSyncDirection;

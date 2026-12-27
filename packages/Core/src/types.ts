@@ -39,12 +39,12 @@ export type TasksOwnedPlanningFieldName =
     | 'Priority'
     | 'CategoryID';
 
-export interface NormalizedGitHubUserRef {
+export interface NormalizedGitHubUserRef {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     login: string;
     userId?: string | null;
 }
 
-export interface NormalizedGitHubIssueInput {
+export interface NormalizedGitHubIssueInput {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     kind: 'issue';
     number: number;
     nodeId: string;
@@ -63,7 +63,7 @@ export interface NormalizedGitHubIssueInput {
     updatedAt?: string | Date | null;
 }
 
-export interface NormalizedGitHubPullRequestInput {
+export interface NormalizedGitHubPullRequestInput {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     kind: 'pull_request';
     number: number;
     nodeId: string;
@@ -98,7 +98,7 @@ export type NormalizedGitHubSyncItem = NormalizedGitHubIssueInput | NormalizedGi
 
 export type GitHubSyncSourceMode = 'GitHubREST' | 'ConnectorMirror' | 'Auto';
 
-export interface SingleItemSyncResult {
+export interface SingleItemSyncResult {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     action: 'created' | 'updated' | 'skipped';
     reason?: string;
     taskId?: string;
@@ -107,7 +107,7 @@ export interface SingleItemSyncResult {
     inferredSuggestionsCreated?: number;
 }
 
-export interface RepositorySyncSummary {
+export interface RepositorySyncSummary {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repositoryId: string;
     repositoryFullName: string;
     created: number;
@@ -118,20 +118,20 @@ export interface RepositorySyncSummary {
     taskIds: string[];
 }
 
-export interface InferredPlanningSuggestionCandidate {
+export interface InferredPlanningSuggestionCandidate {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     field: TasksOwnedPlanningFieldName;
     value: string | number;
     confidence: number;
     rationale: string;
 }
 
-export interface InferenceExtractionResult {
+export interface InferenceExtractionResult {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     suggestions: InferredPlanningSuggestionCandidate[];
     mentionedLogins: string[];
     promptRunId?: string | null;
 }
 
-export interface InferenceContextInput {
+export interface InferenceContextInput {  // case-violation-ok-legacy-back-compat: Legacy exported type contract (>14d) — renaming breaks consumers
     repositoryFullName: string;
     itemKind: 'issue' | 'pull_request';
     number: number;
