@@ -3,19 +3,25 @@
 // Client bundle guard: every package the host Explorer will bundle must bundle for a browser.
 //
 // `mj app install` puts every `client` package, and every `shared` package that may run in a
-// browser, into the host's `dynamicPackages.client`. Explorer's prebuild then writes one static
-// import per enabled entry (`mj codegen manifest --open-app-client-bootstrap`), and its esbuild
-// build bundles each of them for the browser. One Node built-in anywhere in that graph
-// (`node:crypto`, `fs`, or a server package such as `@memberjunction/ai-prompts` that reaches them)
-// fails the WHOLE host build with `Could not resolve "..."`. That is how 7.0.0 shipped:
-// `tasks-github-core` sat under `shared`, and aidp-next's Explorer build failed with 36 errors.
+// browser, into the host's `dynamicPackages.client` — and still pins EVERY `shared` package in the
+// host Explorer's `package.json`, even those with `"role": "actions"` or `"platform": "node"`.
+// Explorer's prebuild (`mj codegen manifest`) scans pinned packages for `@RegisterClass` and emits
+// static imports for them, and its esbuild build bundles each of them for the browser. One Node
+// built-in anywhere in that graph (`node:crypto`, `fs`, or a server package such as
+// `@memberjunction/ai-prompts` that reaches them) fails the WHOLE host build with
+// `Could not resolve "..."`. That is how 7.0.0 shipped: `tasks-github-core` sat under `shared`,
+// and aidp-next's Explorer build failed with 36 errors.
 //
-// The check reads mj-app.json with MemberJunction's own manifest loader and decides which packages
-// reach the browser with MJ's own `PackageRunsOnTier`, so it routes exactly as `mj app install`
-// does. Then it bundles each one's built `main` with esbuild for the browser, as Explorer does,
-// and fails on any error. It bundles rather than greps for `node:` imports because the danger is
-// usually transitive: of the 35 errors in core 7.0.0's own browser bundle, 6 come from core's files
-// and 29 from its dependencies, which a grep of this repo cannot see.
+// The check reads mj-app.json with MemberJunction's own manifest loader and checks tier routing
+// with MJ's own `PackageRunsOnTier`:
+//   1. Any `shared` entry that `PackageRunsOnTier(pkg, 'client')` keeps out of the client tier
+//      (such as `"role": "actions"` or `"platform": "node"`) fails immediately ("move it to
+//      `packages.server`"), because `mj app install` still pins it in Explorer's `package.json`.
+//   2. Every `client` and remaining `shared` entry's built `main` is bundled with esbuild for the
+//      browser, as Explorer does, and fails on any error. It bundles rather than greps for `node:`
+//      imports because the danger is usually transitive: of the 35 errors in core 7.0.0's own
+//      browser bundle, 6 come from core's files and 29 from its dependencies, which a grep of this
+//      repo cannot see.
 //
 // Fix a failure by moving the package to `packages.server` (a Node-only library), or by moving
 // the Node-only code out of a package the browser needs. Do not mark a Node-only package
@@ -89,17 +95,30 @@ function findWorkspacePackages(root) {
 }
 
 /**
- * The manifest's packages that the host bundles for the browser: `client` and `shared`, filtered by
- * MJ's tier rule (a `shared` entry with `"platform": "node"`, or role `actions`, is left out).
+ * Loads `mj-app.json` and splits `client`/`shared` entries into:
+ * - `clientTier`: package names that `PackageRunsOnTier(pkg, 'client')` routes to the client tier
+ * - `nonClientShared`: `shared` entries that `PackageRunsOnTier(pkg, 'client')` keeps out of the
+ *   client tier (still pinned in Explorer's package.json by `mj app install`, so disallowed here).
  */
-export async function ListClientTierPackages(root) {
+async function loadManifestPackageTiers(root) {
   const engine = await loadOpenAppEngine();
   const loaded = engine.LoadManifestFromFile(join(root, 'mj-app.json'));
   if (!loaded.Success) {
     throw new SetupError(`mj-app.json is not a valid Open App manifest:\n  ${loaded.Errors.join('\n  ')}`);
   }
   const { client = [], shared = [] } = loaded.Manifest.packages ?? {};
-  return [...client, ...shared].filter((pkg) => engine.PackageRunsOnTier(pkg, 'client')).map((pkg) => pkg.name);
+  const clientTier = [...client, ...shared].filter((pkg) => engine.PackageRunsOnTier(pkg, 'client')).map((pkg) => pkg.name);
+  const nonClientShared = shared.filter((pkg) => !engine.PackageRunsOnTier(pkg, 'client'));
+  return { clientTier, nonClientShared };
+}
+
+/**
+ * The manifest's packages that `PackageRunsOnTier` routes to the client tier (`client` and
+ * browser-capable `shared` entries).
+ */
+export async function ListClientTierPackages(root) {
+  const { clientTier } = await loadManifestPackageTiers(root);
+  return clientTier;
 }
 
 /** Bundles one entry file for the browser; returns the unresolved imports (empty = it bundles). */
@@ -122,11 +141,17 @@ async function bundleForBrowser(entry) {
   }
 }
 
-/** Checks every client-tier package of the app at `root`; returns `{ name, problems }[]` for failures. */
+/** Checks every client-tier and `shared` package of the app at `root`; returns `{ name, problems, reason? }[]` for failures. */
 export async function CheckRepo(root) {
-  const clientTier = await ListClientTierPackages(root);
+  const { clientTier, nonClientShared } = await loadManifestPackageTiers(root);
   const workspace = findWorkspacePackages(root);
   const failures = [];
+  for (const pkg of nonClientShared) {
+    const detail = pkg.platform ? `"platform": "${pkg.platform}"` : `"role": "${pkg.role}"`;
+    const reason = `listed under \`packages.shared\` with ${detail}, which MJ keeps out of the client tier, but \`mj app install\` still pins every \`shared\` package in Explorer's package.json; move it to \`packages.server\`.`;
+    console.log(`✗ ${pkg.name} (mj-app.json)`);
+    failures.push({ name: pkg.name, reason, problems: [] });
+  }
   for (const name of clientTier) {
     const pkg = workspace.get(name);
     if (!pkg) {
@@ -151,7 +176,11 @@ export async function CheckRepo(root) {
 
 async function report(root) {
   const failures = await CheckRepo(root);
-  for (const { name, problems } of failures) {
+  for (const { name, reason, problems } of failures) {
+    if (reason) {
+      console.log(`\n✗ ${name}: ${reason}`);
+      continue;
+    }
     const unresolved = [...new Set(problems.map((p) => /Could not resolve "([^"]+)"/.exec(p.text)?.[1] ?? p.text))];
     console.log(`\n✗ ${name}: ${problems.length} esbuild error(s) bundling for the browser. Unresolved: ${unresolved.sort().join(', ')}`);
     for (const p of problems.slice(0, 5)) {
@@ -198,9 +227,12 @@ const FIXTURES = [
   { name: 'a Node-only library under server is not bundled', expect: 0, packages: {
     server: [{ name: '@demo/core', role: 'library' }], client: [{ name: '@demo/ng', ...BOOTSTRAP }] },
     sources: { '@demo/ng': BROWSER_SAFE, '@demo/core': NODE_ONLY } },
-  { name: 'a shared actions package defaults to node and is not bundled', expect: 0, packages: {
+  { name: 'a shared actions package fails (must move to packages.server)', expect: 1, packages: {
     client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/actions', role: 'actions' }] },
     sources: { '@demo/ng': BROWSER_SAFE, '@demo/actions': NODE_ONLY } },
+  { name: 'a shared library with platform: node fails (must move to packages.server)', expect: 1, packages: {
+    client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/core', role: 'library', platform: 'node' }] },
+    sources: { '@demo/ng': BROWSER_SAFE, '@demo/core': NODE_ONLY } },
   { name: 'a manifest package that is not in packages/ is a setup error', expect: 'setup', packages: {
     client: [{ name: '@demo/ng', ...BOOTSTRAP }], shared: [{ name: '@demo/missing', role: 'library' }] },
     sources: { '@demo/ng': BROWSER_SAFE } },

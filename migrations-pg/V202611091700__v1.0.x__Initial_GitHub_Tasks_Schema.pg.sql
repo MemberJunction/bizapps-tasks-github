@@ -199,7 +199,7 @@ CREATE INDEX IF NOT EXISTS "IDX_AUTO_MJ_FKEY_GitHubRepository_OrganizationID" ON
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubIdentities" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubIdentities';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubIdentities"
 AS SELECT
@@ -269,7 +269,7 @@ $do$;
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubIssueTasks" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubIssueTasks';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubIssueTasks"
 AS SELECT
@@ -339,7 +339,7 @@ $do$;
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubRepositories" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubRepositories';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubRepositories"
 AS SELECT
@@ -409,7 +409,7 @@ $do$;
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubPullRequestTasks" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubPullRequestTasks';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubPullRequestTasks"
 AS SELECT
@@ -484,7 +484,7 @@ $do$;
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubPullRequestTasks" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubPullRequestTasks';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubPullRequestTasks"
 AS SELECT
@@ -597,7 +597,7 @@ $do$;
 DROP VIEW IF EXISTS __mj_BizAppsTasksGitHub."vwGitHubIssueTasks" CASCADE;
 DO $do$
 DECLARE
-  v_target_schema CONSTANT TEXT := '__mj_BizAppsTasksGitHub';
+  v_target_schema CONSTANT TEXT := '__mj_bizappstasksgithub';
   v_target_name CONSTANT TEXT := 'vwGitHubIssueTasks';
   vsql CONSTANT TEXT := $vsql$CREATE OR REPLACE VIEW __mj_BizAppsTasksGitHub."vwGitHubIssueTasks"
 AS SELECT
@@ -705,221 +705,846 @@ $do$;
 
 -- ===================== Stored Procedures (sp*) =====================
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubIdentity]
---     @ID UUID = NULL,
---     @GitHubLogin VARCHAR(100),
---     @PersonID UUID,
---     @GitHubUserID_Clear bit = 0,
---   ...
+-- spCreateGitHubIdentity: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spCreateGitHubIdentity'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spCreateGitHubIdentity"(
+    p_id uuid DEFAULT NULL::uuid,
+    p_githublogin character varying DEFAULT NULL::character varying,
+    p_personid uuid DEFAULT NULL::uuid,
+    p_githubuserid_clear boolean DEFAULT false,
+    p_githubuserid character varying DEFAULT NULL::character varying,
+    p_isactive boolean DEFAULT NULL::boolean
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubIdentities"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO __mj_bizappstasksgithub."GitHubIdentity"
+        (
+            "ID",
+            "GitHubLogin",
+            "PersonID",
+            "GitHubUserID",
+            "IsActive"
+        )
+    VALUES
+        (
+            v_new_id,
+            p_githublogin,
+            p_personid,
+            CASE WHEN p_githubuserid_clear = true THEN NULL ELSE COALESCE(p_githubuserid, NULL) END,
+            COALESCE(p_isactive, TRUE)
+        );
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubIdentity]
---     @ID UUID,
---     @GitHubLogin VARCHAR(100) = NULL,
---     @PersonID UUID = NULL,
---     @GitHubUserID_Clear bit ...
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubIdentities"
+    WHERE "ID" = v_new_id;
+END;
+$function$;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubIdentity]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubIdentity]
---     WHERE
--- ...
+-- spUpdateGitHubIdentity: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spUpdateGitHubIdentity'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spUpdateGitHubIdentity"(
+    p_id uuid,
+    p_githublogin character varying DEFAULT NULL::character varying,
+    p_personid uuid DEFAULT NULL::uuid,
+    p_githubuserid_clear boolean DEFAULT false,
+    p_githubuserid character varying DEFAULT NULL::character varying,
+    p_isactive boolean DEFAULT NULL::boolean
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubIdentities"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE __mj_bizappstasksgithub."GitHubIdentity"
+    SET
+        "GitHubLogin" = COALESCE(p_githublogin, "GitHubLogin"),
+        "PersonID" = COALESCE(p_personid, "PersonID"),
+        "GitHubUserID" = CASE WHEN p_githubuserid_clear = true THEN NULL ELSE COALESCE(p_githubuserid, "GitHubUserID") END,
+        "IsActive" = COALESCE(p_isactive, "IsActive")
+    WHERE
+        "ID" = p_id;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubIssueTask]
---     @ID UUID = NULL,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit ...
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubIssueTask]
---     @ID UUID,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit = 0,
---   ...
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubIssueTask]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubIssueTask]
---     WHER...
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubIdentities"
+    WHERE "ID" = p_id;
+END;
+$function$;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubRepository]
---     @ID UUID = NULL,
---     @Owner VARCHAR(150),
---     @Name VARCHAR(200),
---     @DefaultBranch VARCHAR(120) = NULL,
---     @...
+-- spDeleteGitHubIdentity: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spDeleteGitHubIdentity'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spDeleteGitHubIdentity"(
+    p_id uuid
+)
+ RETURNS TABLE("ID" uuid)
+ LANGUAGE plpgsql
+AS $function$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM __mj_bizappstasksgithub."GitHubIdentity"
+    WHERE "ID" = p_id;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubRepository]
---     @ID UUID,
---     @Owner VARCHAR(150) = NULL,
---     @Name VARCHAR(200) = NULL,
---     @DefaultBranch VARCHAR(120) = NULL...
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubRepository]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubRepository]
---     WH...
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::UUID AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$function$;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubPullRequestTask]
---     @ID UUID = NULL,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clea...
+-- spCreateGitHubRepository: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spCreateGitHubRepository'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spCreateGitHubRepository"(
+    p_id uuid DEFAULT NULL::uuid,
+    p_owner character varying DEFAULT NULL::character varying,
+    p_name character varying DEFAULT NULL::character varying,
+    p_defaultbranch character varying DEFAULT NULL::character varying,
+    p_istracked boolean DEFAULT NULL::boolean,
+    p_importrule character varying DEFAULT NULL::character varying,
+    p_installationid_clear boolean DEFAULT false,
+    p_installationid character varying DEFAULT NULL::character varying,
+    p_organizationid_clear boolean DEFAULT false,
+    p_organizationid uuid DEFAULT NULL::uuid,
+    p_deliverypolicyid_clear boolean DEFAULT false,
+    p_deliverypolicyid uuid DEFAULT NULL::uuid
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubRepositories"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO __mj_bizappstasksgithub."GitHubRepository"
+        (
+            "ID",
+            "Owner",
+            "Name",
+            "DefaultBranch",
+            "IsTracked",
+            "ImportRule",
+            "InstallationID",
+            "OrganizationID",
+            "DeliveryPolicyID"
+        )
+    VALUES
+        (
+            v_new_id,
+            p_owner,
+            p_name,
+            COALESCE(p_defaultbranch, 'main'),
+            COALESCE(p_istracked, TRUE),
+            COALESCE(p_importrule, 'AssignedOnly'),
+            CASE WHEN p_installationid_clear = true THEN NULL ELSE COALESCE(p_installationid, NULL) END,
+            CASE WHEN p_organizationid_clear = true THEN NULL ELSE COALESCE(p_organizationid, NULL) END,
+            CASE WHEN p_deliverypolicyid_clear = true THEN NULL ELSE COALESCE(p_deliverypolicyid, NULL) END
+        );
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubPullRequestTask]
---     @ID UUID,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit =...
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubRepositories"
+    WHERE "ID" = v_new_id;
+END;
+$function$;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubPullRequestTask]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubPullRequestTa...
+-- spUpdateGitHubRepository: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spUpdateGitHubRepository'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spUpdateGitHubRepository"(
+    p_id uuid,
+    p_owner character varying DEFAULT NULL::character varying,
+    p_name character varying DEFAULT NULL::character varying,
+    p_defaultbranch character varying DEFAULT NULL::character varying,
+    p_istracked boolean DEFAULT NULL::boolean,
+    p_importrule character varying DEFAULT NULL::character varying,
+    p_installationid_clear boolean DEFAULT false,
+    p_installationid character varying DEFAULT NULL::character varying,
+    p_organizationid_clear boolean DEFAULT false,
+    p_organizationid uuid DEFAULT NULL::uuid,
+    p_deliverypolicyid_clear boolean DEFAULT false,
+    p_deliverypolicyid uuid DEFAULT NULL::uuid
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubRepositories"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE __mj_bizappstasksgithub."GitHubRepository"
+    SET
+        "Owner" = COALESCE(p_owner, "Owner"),
+        "Name" = COALESCE(p_name, "Name"),
+        "DefaultBranch" = COALESCE(p_defaultbranch, "DefaultBranch"),
+        "IsTracked" = COALESCE(p_istracked, "IsTracked"),
+        "ImportRule" = COALESCE(p_importrule, "ImportRule"),
+        "InstallationID" = CASE WHEN p_installationid_clear = true THEN NULL ELSE COALESCE(p_installationid, "InstallationID") END,
+        "OrganizationID" = CASE WHEN p_organizationid_clear = true THEN NULL ELSE COALESCE(p_organizationid, "OrganizationID") END,
+        "DeliveryPolicyID" = CASE WHEN p_deliverypolicyid_clear = true THEN NULL ELSE COALESCE(p_deliverypolicyid, "DeliveryPolicyID") END
+    WHERE
+        "ID" = p_id;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubPullRequestTask]
---     @ID UUID = NULL,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clea...
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubPullRequestTask]
---     @ID UUID,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit =...
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubPullRequestTask]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubPullRequestTa...
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubRepositories"
+    WHERE "ID" = p_id;
+END;
+$function$;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spCreateGitHubIssueTask]
---     @ID UUID = NULL,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit ...
+-- spDeleteGitHubRepository: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spDeleteGitHubRepository'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spDeleteGitHubRepository"(
+    p_id uuid
+)
+ RETURNS TABLE("ID" uuid)
+ LANGUAGE plpgsql
+AS $function$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM __mj_bizappstasksgithub."GitHubRepository"
+    WHERE "ID" = p_id;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spUpdateGitHubIssueTask]
---     @ID UUID,
---     @RepositoryID_Clear bit = 0,
---     @RepositoryID UUID = NULL,
---     @Number_Clear bit = 0,
---   ...
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
 
--- SKIPPED: procedure (auto-conversion not supported)
--- CREATE PROCEDURE [__mj_BizAppsTasksGitHub].[spDeleteGitHubIssueTask]
---     @ID UUID
--- AS
--- BEGIN
---     SET NOCOUNT ON;
--- 
---     DELETE FROM
---         [__mj_BizAppsTasksGitHub].[GitHubIssueTask]
---     WHER...
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::UUID AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$function$;
+
+-- spCreateGitHubIssueTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spCreateGitHubIssueTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spCreateGitHubIssueTask"(
+    p_id uuid DEFAULT NULL::uuid,
+    p_repositoryid_clear boolean DEFAULT false,
+    p_repositoryid uuid DEFAULT NULL::uuid,
+    p_number_clear boolean DEFAULT false,
+    p_number integer DEFAULT NULL::integer,
+    p_nodeid_clear boolean DEFAULT false,
+    p_nodeid character varying DEFAULT NULL::character varying,
+    p_htmlurl_clear boolean DEFAULT false,
+    p_htmlurl character varying DEFAULT NULL::character varying,
+    p_state character varying DEFAULT NULL::character varying,
+    p_statereason_clear boolean DEFAULT false,
+    p_statereason character varying DEFAULT NULL::character varying,
+    p_labels_clear boolean DEFAULT false,
+    p_labels text DEFAULT NULL::text,
+    p_milestone_clear boolean DEFAULT false,
+    p_milestone character varying DEFAULT NULL::character varying,
+    p_milestonedueat_clear boolean DEFAULT false,
+    p_milestonedueat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_authorlogin_clear boolean DEFAULT false,
+    p_authorlogin character varying DEFAULT NULL::character varying,
+    p_bodyhash_clear boolean DEFAULT false,
+    p_bodyhash character varying DEFAULT NULL::character varying,
+    p_githubupdatedat_clear boolean DEFAULT false,
+    p_githubupdatedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_lastsyncedat_clear boolean DEFAULT false,
+    p_lastsyncedat timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubIssueTasks"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO __mj_bizappstasksgithub."GitHubIssueTask"
+        (
+            "ID",
+            "RepositoryID",
+            "Number",
+            "NodeID",
+            "HtmlURL",
+            "State",
+            "StateReason",
+            "Labels",
+            "Milestone",
+            "MilestoneDueAt",
+            "AuthorLogin",
+            "BodyHash",
+            "GitHubUpdatedAt",
+            "LastSyncedAt"
+        )
+    VALUES
+        (
+            v_new_id,
+            CASE WHEN p_repositoryid_clear = true THEN NULL ELSE COALESCE(p_repositoryid, NULL) END,
+            CASE WHEN p_number_clear = true THEN NULL ELSE COALESCE(p_number, NULL) END,
+            CASE WHEN p_nodeid_clear = true THEN NULL ELSE COALESCE(p_nodeid, NULL) END,
+            CASE WHEN p_htmlurl_clear = true THEN NULL ELSE COALESCE(p_htmlurl, NULL) END,
+            COALESCE(p_state, 'open'),
+            CASE WHEN p_statereason_clear = true THEN NULL ELSE COALESCE(p_statereason, NULL) END,
+            CASE WHEN p_labels_clear = true THEN NULL ELSE COALESCE(p_labels, NULL) END,
+            CASE WHEN p_milestone_clear = true THEN NULL ELSE COALESCE(p_milestone, NULL) END,
+            CASE WHEN p_milestonedueat_clear = true THEN NULL ELSE COALESCE(p_milestonedueat, NULL) END,
+            CASE WHEN p_authorlogin_clear = true THEN NULL ELSE COALESCE(p_authorlogin, NULL) END,
+            CASE WHEN p_bodyhash_clear = true THEN NULL ELSE COALESCE(p_bodyhash, NULL) END,
+            CASE WHEN p_githubupdatedat_clear = true THEN NULL ELSE COALESCE(p_githubupdatedat, NULL) END,
+            CASE WHEN p_lastsyncedat_clear = true THEN NULL ELSE COALESCE(p_lastsyncedat, NULL) END
+        );
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubIssueTasks"
+    WHERE "ID" = v_new_id;
+END;
+$function$;
+
+-- spUpdateGitHubIssueTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spUpdateGitHubIssueTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spUpdateGitHubIssueTask"(
+    p_id uuid,
+    p_repositoryid_clear boolean DEFAULT false,
+    p_repositoryid uuid DEFAULT NULL::uuid,
+    p_number_clear boolean DEFAULT false,
+    p_number integer DEFAULT NULL::integer,
+    p_nodeid_clear boolean DEFAULT false,
+    p_nodeid character varying DEFAULT NULL::character varying,
+    p_htmlurl_clear boolean DEFAULT false,
+    p_htmlurl character varying DEFAULT NULL::character varying,
+    p_state character varying DEFAULT NULL::character varying,
+    p_statereason_clear boolean DEFAULT false,
+    p_statereason character varying DEFAULT NULL::character varying,
+    p_labels_clear boolean DEFAULT false,
+    p_labels text DEFAULT NULL::text,
+    p_milestone_clear boolean DEFAULT false,
+    p_milestone character varying DEFAULT NULL::character varying,
+    p_milestonedueat_clear boolean DEFAULT false,
+    p_milestonedueat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_authorlogin_clear boolean DEFAULT false,
+    p_authorlogin character varying DEFAULT NULL::character varying,
+    p_bodyhash_clear boolean DEFAULT false,
+    p_bodyhash character varying DEFAULT NULL::character varying,
+    p_githubupdatedat_clear boolean DEFAULT false,
+    p_githubupdatedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_lastsyncedat_clear boolean DEFAULT false,
+    p_lastsyncedat timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubIssueTasks"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE __mj_bizappstasksgithub."GitHubIssueTask"
+    SET
+        "RepositoryID" = CASE WHEN p_repositoryid_clear = true THEN NULL ELSE COALESCE(p_repositoryid, "RepositoryID") END,
+        "Number" = CASE WHEN p_number_clear = true THEN NULL ELSE COALESCE(p_number, "Number") END,
+        "NodeID" = CASE WHEN p_nodeid_clear = true THEN NULL ELSE COALESCE(p_nodeid, "NodeID") END,
+        "HtmlURL" = CASE WHEN p_htmlurl_clear = true THEN NULL ELSE COALESCE(p_htmlurl, "HtmlURL") END,
+        "State" = COALESCE(p_state, "State"),
+        "StateReason" = CASE WHEN p_statereason_clear = true THEN NULL ELSE COALESCE(p_statereason, "StateReason") END,
+        "Labels" = CASE WHEN p_labels_clear = true THEN NULL ELSE COALESCE(p_labels, "Labels") END,
+        "Milestone" = CASE WHEN p_milestone_clear = true THEN NULL ELSE COALESCE(p_milestone, "Milestone") END,
+        "MilestoneDueAt" = CASE WHEN p_milestonedueat_clear = true THEN NULL ELSE COALESCE(p_milestonedueat, "MilestoneDueAt") END,
+        "AuthorLogin" = CASE WHEN p_authorlogin_clear = true THEN NULL ELSE COALESCE(p_authorlogin, "AuthorLogin") END,
+        "BodyHash" = CASE WHEN p_bodyhash_clear = true THEN NULL ELSE COALESCE(p_bodyhash, "BodyHash") END,
+        "GitHubUpdatedAt" = CASE WHEN p_githubupdatedat_clear = true THEN NULL ELSE COALESCE(p_githubupdatedat, "GitHubUpdatedAt") END,
+        "LastSyncedAt" = CASE WHEN p_lastsyncedat_clear = true THEN NULL ELSE COALESCE(p_lastsyncedat, "LastSyncedAt") END
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubIssueTasks"
+    WHERE "ID" = p_id;
+END;
+$function$;
+
+-- spDeleteGitHubIssueTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spDeleteGitHubIssueTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spDeleteGitHubIssueTask"(
+    p_id uuid
+)
+ RETURNS TABLE("ID" uuid)
+ LANGUAGE plpgsql
+AS $function$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM __mj_bizappstasksgithub."GitHubIssueTask"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::UUID AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$function$;
+
+-- spCreateGitHubPullRequestTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spCreateGitHubPullRequestTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spCreateGitHubPullRequestTask"(
+    p_id uuid DEFAULT NULL::uuid,
+    p_repositoryid_clear boolean DEFAULT false,
+    p_repositoryid uuid DEFAULT NULL::uuid,
+    p_number_clear boolean DEFAULT false,
+    p_number integer DEFAULT NULL::integer,
+    p_nodeid_clear boolean DEFAULT false,
+    p_nodeid character varying DEFAULT NULL::character varying,
+    p_htmlurl_clear boolean DEFAULT false,
+    p_htmlurl character varying DEFAULT NULL::character varying,
+    p_state character varying DEFAULT NULL::character varying,
+    p_isdraft boolean DEFAULT NULL::boolean,
+    p_headbranch_clear boolean DEFAULT false,
+    p_headbranch character varying DEFAULT NULL::character varying,
+    p_headsha_clear boolean DEFAULT false,
+    p_headsha character varying DEFAULT NULL::character varying,
+    p_basebranch_clear boolean DEFAULT false,
+    p_basebranch character varying DEFAULT NULL::character varying,
+    p_authorlogin_clear boolean DEFAULT false,
+    p_authorlogin character varying DEFAULT NULL::character varying,
+    p_reviewdecision_clear boolean DEFAULT false,
+    p_reviewdecision character varying DEFAULT NULL::character varying,
+    p_checksstatus_clear boolean DEFAULT false,
+    p_checksstatus character varying DEFAULT NULL::character varying,
+    p_changedfiles_clear boolean DEFAULT false,
+    p_changedfiles integer DEFAULT NULL::integer,
+    p_additions_clear boolean DEFAULT false,
+    p_additions integer DEFAULT NULL::integer,
+    p_deletions_clear boolean DEFAULT false,
+    p_deletions integer DEFAULT NULL::integer,
+    p_labels_clear boolean DEFAULT false,
+    p_labels text DEFAULT NULL::text,
+    p_milestone_clear boolean DEFAULT false,
+    p_milestone character varying DEFAULT NULL::character varying,
+    p_milestonedueat_clear boolean DEFAULT false,
+    p_milestonedueat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_mergedat_clear boolean DEFAULT false,
+    p_mergedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_linkedissuetaskid_clear boolean DEFAULT false,
+    p_linkedissuetaskid uuid DEFAULT NULL::uuid,
+    p_bodyhash_clear boolean DEFAULT false,
+    p_bodyhash character varying DEFAULT NULL::character varying,
+    p_githubupdatedat_clear boolean DEFAULT false,
+    p_githubupdatedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_lastsyncedat_clear boolean DEFAULT false,
+    p_lastsyncedat timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubPullRequestTasks"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_new_id UUID;
+BEGIN
+    v_new_id := COALESCE(p_id, gen_random_uuid());
+    INSERT INTO __mj_bizappstasksgithub."GitHubPullRequestTask"
+        (
+            "ID",
+            "RepositoryID",
+            "Number",
+            "NodeID",
+            "HtmlURL",
+            "State",
+            "IsDraft",
+            "HeadBranch",
+            "HeadSha",
+            "BaseBranch",
+            "AuthorLogin",
+            "ReviewDecision",
+            "ChecksStatus",
+            "ChangedFiles",
+            "Additions",
+            "Deletions",
+            "Labels",
+            "Milestone",
+            "MilestoneDueAt",
+            "MergedAt",
+            "LinkedIssueTaskID",
+            "BodyHash",
+            "GitHubUpdatedAt",
+            "LastSyncedAt"
+        )
+    VALUES
+        (
+            v_new_id,
+            CASE WHEN p_repositoryid_clear = true THEN NULL ELSE COALESCE(p_repositoryid, NULL) END,
+            CASE WHEN p_number_clear = true THEN NULL ELSE COALESCE(p_number, NULL) END,
+            CASE WHEN p_nodeid_clear = true THEN NULL ELSE COALESCE(p_nodeid, NULL) END,
+            CASE WHEN p_htmlurl_clear = true THEN NULL ELSE COALESCE(p_htmlurl, NULL) END,
+            COALESCE(p_state, 'open'),
+            COALESCE(p_isdraft, FALSE),
+            CASE WHEN p_headbranch_clear = true THEN NULL ELSE COALESCE(p_headbranch, NULL) END,
+            CASE WHEN p_headsha_clear = true THEN NULL ELSE COALESCE(p_headsha, NULL) END,
+            CASE WHEN p_basebranch_clear = true THEN NULL ELSE COALESCE(p_basebranch, NULL) END,
+            CASE WHEN p_authorlogin_clear = true THEN NULL ELSE COALESCE(p_authorlogin, NULL) END,
+            CASE WHEN p_reviewdecision_clear = true THEN NULL ELSE COALESCE(p_reviewdecision, NULL) END,
+            CASE WHEN p_checksstatus_clear = true THEN NULL ELSE COALESCE(p_checksstatus, NULL) END,
+            CASE WHEN p_changedfiles_clear = true THEN NULL ELSE COALESCE(p_changedfiles, NULL) END,
+            CASE WHEN p_additions_clear = true THEN NULL ELSE COALESCE(p_additions, NULL) END,
+            CASE WHEN p_deletions_clear = true THEN NULL ELSE COALESCE(p_deletions, NULL) END,
+            CASE WHEN p_labels_clear = true THEN NULL ELSE COALESCE(p_labels, NULL) END,
+            CASE WHEN p_milestone_clear = true THEN NULL ELSE COALESCE(p_milestone, NULL) END,
+            CASE WHEN p_milestonedueat_clear = true THEN NULL ELSE COALESCE(p_milestonedueat, NULL) END,
+            CASE WHEN p_mergedat_clear = true THEN NULL ELSE COALESCE(p_mergedat, NULL) END,
+            CASE WHEN p_linkedissuetaskid_clear = true THEN NULL ELSE COALESCE(p_linkedissuetaskid, NULL) END,
+            CASE WHEN p_bodyhash_clear = true THEN NULL ELSE COALESCE(p_bodyhash, NULL) END,
+            CASE WHEN p_githubupdatedat_clear = true THEN NULL ELSE COALESCE(p_githubupdatedat, NULL) END,
+            CASE WHEN p_lastsyncedat_clear = true THEN NULL ELSE COALESCE(p_lastsyncedat, NULL) END
+        );
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubPullRequestTasks"
+    WHERE "ID" = v_new_id;
+END;
+$function$;
+
+-- spUpdateGitHubPullRequestTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spUpdateGitHubPullRequestTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spUpdateGitHubPullRequestTask"(
+    p_id uuid,
+    p_repositoryid_clear boolean DEFAULT false,
+    p_repositoryid uuid DEFAULT NULL::uuid,
+    p_number_clear boolean DEFAULT false,
+    p_number integer DEFAULT NULL::integer,
+    p_nodeid_clear boolean DEFAULT false,
+    p_nodeid character varying DEFAULT NULL::character varying,
+    p_htmlurl_clear boolean DEFAULT false,
+    p_htmlurl character varying DEFAULT NULL::character varying,
+    p_state character varying DEFAULT NULL::character varying,
+    p_isdraft boolean DEFAULT NULL::boolean,
+    p_headbranch_clear boolean DEFAULT false,
+    p_headbranch character varying DEFAULT NULL::character varying,
+    p_headsha_clear boolean DEFAULT false,
+    p_headsha character varying DEFAULT NULL::character varying,
+    p_basebranch_clear boolean DEFAULT false,
+    p_basebranch character varying DEFAULT NULL::character varying,
+    p_authorlogin_clear boolean DEFAULT false,
+    p_authorlogin character varying DEFAULT NULL::character varying,
+    p_reviewdecision_clear boolean DEFAULT false,
+    p_reviewdecision character varying DEFAULT NULL::character varying,
+    p_checksstatus_clear boolean DEFAULT false,
+    p_checksstatus character varying DEFAULT NULL::character varying,
+    p_changedfiles_clear boolean DEFAULT false,
+    p_changedfiles integer DEFAULT NULL::integer,
+    p_additions_clear boolean DEFAULT false,
+    p_additions integer DEFAULT NULL::integer,
+    p_deletions_clear boolean DEFAULT false,
+    p_deletions integer DEFAULT NULL::integer,
+    p_labels_clear boolean DEFAULT false,
+    p_labels text DEFAULT NULL::text,
+    p_milestone_clear boolean DEFAULT false,
+    p_milestone character varying DEFAULT NULL::character varying,
+    p_milestonedueat_clear boolean DEFAULT false,
+    p_milestonedueat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_mergedat_clear boolean DEFAULT false,
+    p_mergedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_linkedissuetaskid_clear boolean DEFAULT false,
+    p_linkedissuetaskid uuid DEFAULT NULL::uuid,
+    p_bodyhash_clear boolean DEFAULT false,
+    p_bodyhash character varying DEFAULT NULL::character varying,
+    p_githubupdatedat_clear boolean DEFAULT false,
+    p_githubupdatedat timestamp with time zone DEFAULT NULL::timestamp with time zone,
+    p_lastsyncedat_clear boolean DEFAULT false,
+    p_lastsyncedat timestamp with time zone DEFAULT NULL::timestamp with time zone
+)
+ RETURNS SETOF __mj_bizappstasksgithub."vwGitHubPullRequestTasks"
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_updated_count INTEGER;
+BEGIN
+    UPDATE __mj_bizappstasksgithub."GitHubPullRequestTask"
+    SET
+        "RepositoryID" = CASE WHEN p_repositoryid_clear = true THEN NULL ELSE COALESCE(p_repositoryid, "RepositoryID") END,
+        "Number" = CASE WHEN p_number_clear = true THEN NULL ELSE COALESCE(p_number, "Number") END,
+        "NodeID" = CASE WHEN p_nodeid_clear = true THEN NULL ELSE COALESCE(p_nodeid, "NodeID") END,
+        "HtmlURL" = CASE WHEN p_htmlurl_clear = true THEN NULL ELSE COALESCE(p_htmlurl, "HtmlURL") END,
+        "State" = COALESCE(p_state, "State"),
+        "IsDraft" = COALESCE(p_isdraft, "IsDraft"),
+        "HeadBranch" = CASE WHEN p_headbranch_clear = true THEN NULL ELSE COALESCE(p_headbranch, "HeadBranch") END,
+        "HeadSha" = CASE WHEN p_headsha_clear = true THEN NULL ELSE COALESCE(p_headsha, "HeadSha") END,
+        "BaseBranch" = CASE WHEN p_basebranch_clear = true THEN NULL ELSE COALESCE(p_basebranch, "BaseBranch") END,
+        "AuthorLogin" = CASE WHEN p_authorlogin_clear = true THEN NULL ELSE COALESCE(p_authorlogin, "AuthorLogin") END,
+        "ReviewDecision" = CASE WHEN p_reviewdecision_clear = true THEN NULL ELSE COALESCE(p_reviewdecision, "ReviewDecision") END,
+        "ChecksStatus" = CASE WHEN p_checksstatus_clear = true THEN NULL ELSE COALESCE(p_checksstatus, "ChecksStatus") END,
+        "ChangedFiles" = CASE WHEN p_changedfiles_clear = true THEN NULL ELSE COALESCE(p_changedfiles, "ChangedFiles") END,
+        "Additions" = CASE WHEN p_additions_clear = true THEN NULL ELSE COALESCE(p_additions, "Additions") END,
+        "Deletions" = CASE WHEN p_deletions_clear = true THEN NULL ELSE COALESCE(p_deletions, "Deletions") END,
+        "Labels" = CASE WHEN p_labels_clear = true THEN NULL ELSE COALESCE(p_labels, "Labels") END,
+        "Milestone" = CASE WHEN p_milestone_clear = true THEN NULL ELSE COALESCE(p_milestone, "Milestone") END,
+        "MilestoneDueAt" = CASE WHEN p_milestonedueat_clear = true THEN NULL ELSE COALESCE(p_milestonedueat, "MilestoneDueAt") END,
+        "MergedAt" = CASE WHEN p_mergedat_clear = true THEN NULL ELSE COALESCE(p_mergedat, "MergedAt") END,
+        "LinkedIssueTaskID" = CASE WHEN p_linkedissuetaskid_clear = true THEN NULL ELSE COALESCE(p_linkedissuetaskid, "LinkedIssueTaskID") END,
+        "BodyHash" = CASE WHEN p_bodyhash_clear = true THEN NULL ELSE COALESCE(p_bodyhash, "BodyHash") END,
+        "GitHubUpdatedAt" = CASE WHEN p_githubupdatedat_clear = true THEN NULL ELSE COALESCE(p_githubupdatedat, "GitHubUpdatedAt") END,
+        "LastSyncedAt" = CASE WHEN p_lastsyncedat_clear = true THEN NULL ELSE COALESCE(p_lastsyncedat, "LastSyncedAt") END
+    WHERE
+        "ID" = p_id;
+
+    GET DIAGNOSTICS v_updated_count = ROW_COUNT;
+
+    IF v_updated_count = 0 THEN
+        RETURN;
+    END IF;
+
+    RETURN QUERY
+    SELECT * FROM __mj_bizappstasksgithub."vwGitHubPullRequestTasks"
+    WHERE "ID" = p_id;
+END;
+$function$;
+
+-- spDeleteGitHubPullRequestTask: native plpgsql as emitted by MJ CodeGen (replaces the skipped T-SQL procedure)
+DO $do$
+DECLARE r RECORD;
+BEGIN
+    FOR r IN SELECT oid::regprocedure AS sig
+             FROM pg_proc
+             WHERE proname = 'spDeleteGitHubPullRequestTask'
+               AND pronamespace = '__mj_bizappstasksgithub'::regnamespace
+    LOOP
+        EXECUTE 'DROP FUNCTION ' || r.sig::text;
+    END LOOP;
+END
+$do$;
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."spDeleteGitHubPullRequestTask"(
+    p_id uuid
+)
+ RETURNS TABLE("ID" uuid)
+ LANGUAGE plpgsql
+AS $function$
+#variable_conflict use_column
+DECLARE
+    v_affected_count INTEGER;
+BEGIN
+    DELETE FROM __mj_bizappstasksgithub."GitHubPullRequestTask"
+    WHERE "ID" = p_id;
+
+    GET DIAGNOSTICS v_affected_count = ROW_COUNT;
+
+    IF v_affected_count = 0 THEN
+        RETURN QUERY SELECT NULL::UUID AS "ID";
+    ELSE
+        RETURN QUERY SELECT p_id AS "ID";
+    END IF;
+END;
+$function$;
 
 
 -- ===================== Triggers =====================
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub].trgUpdateGitHubIdentity
--- ON __mj_BizAppsTasksGitHub."GitHubIdentity"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         __mj_BizAppsTasksGitHub."G
+-- trg_update_git_hub_identity: native row-touch trigger as emitted by MJ CodeGen (replaces the skipped T-SQL trigger)
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_identity"()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW."__mj_UpdatedAt" IS NOT DISTINCT FROM OLD."__mj_UpdatedAt" THEN
+        NEW."__mj_UpdatedAt" := NOW();
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub".trgUpdateGitHubIssueTask
--- ON __mj_BizAppsTasksGitHub."GitHubIssueTask"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         __mj_BizAppsTasksGitHub.
+DROP TRIGGER IF EXISTS "trg_update_git_hub_identity" ON __mj_bizappstasksgithub."GitHubIdentity";
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub].trgUpdateGitHubRepository
--- ON __mj_BizAppsTasksGitHub."GitHubRepository"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         "__mj_BizAppsTasksGitHub
+CREATE TRIGGER "trg_update_git_hub_identity"
+BEFORE UPDATE ON __mj_bizappstasksgithub."GitHubIdentity"
+FOR EACH ROW
+EXECUTE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_identity"();
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub".trgUpdateGitHubPullRequestTask
--- ON __mj_BizAppsTasksGitHub."GitHubPullRequestTask"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         "__mj_BizAppsT
+-- trg_update_git_hub_repository: native row-touch trigger as emitted by MJ CodeGen (replaces the skipped T-SQL trigger)
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_repository"()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW."__mj_UpdatedAt" IS NOT DISTINCT FROM OLD."__mj_UpdatedAt" THEN
+        NEW."__mj_UpdatedAt" := NOW();
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub".trgUpdateGitHubPullRequestTask
--- ON __mj_BizAppsTasksGitHub."GitHubPullRequestTask"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         "__mj_BizAppsT
+DROP TRIGGER IF EXISTS "trg_update_git_hub_repository" ON __mj_bizappstasksgithub."GitHubRepository";
 
--- SKIPPED: trigger (auto-conversion not supported)
--- CREATE TRIGGER [__mj_BizAppsTasksGitHub".trgUpdateGitHubIssueTask
--- ON __mj_BizAppsTasksGitHub."GitHubIssueTask"
--- AFTER UPDATE
--- AS
--- BEGIN
---     SET NOCOUNT ON;
---     UPDATE
---         __mj_BizAppsTasksGitHub.
+CREATE TRIGGER "trg_update_git_hub_repository"
+BEFORE UPDATE ON __mj_bizappstasksgithub."GitHubRepository"
+FOR EACH ROW
+EXECUTE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_repository"();
+
+-- trg_update_git_hub_issue_task: native row-touch trigger as emitted by MJ CodeGen (replaces the skipped T-SQL trigger)
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_issue_task"()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW."__mj_UpdatedAt" IS NOT DISTINCT FROM OLD."__mj_UpdatedAt" THEN
+        NEW."__mj_UpdatedAt" := NOW();
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS "trg_update_git_hub_issue_task" ON __mj_bizappstasksgithub."GitHubIssueTask";
+
+CREATE TRIGGER "trg_update_git_hub_issue_task"
+BEFORE UPDATE ON __mj_bizappstasksgithub."GitHubIssueTask"
+FOR EACH ROW
+EXECUTE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_issue_task"();
+
+-- trg_update_git_hub_pull_request_task: native row-touch trigger as emitted by MJ CodeGen (replaces the skipped T-SQL trigger)
+CREATE OR REPLACE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_pull_request_task"()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW."__mj_UpdatedAt" IS NOT DISTINCT FROM OLD."__mj_UpdatedAt" THEN
+        NEW."__mj_UpdatedAt" := NOW();
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS "trg_update_git_hub_pull_request_task" ON __mj_bizappstasksgithub."GitHubPullRequestTask";
+
+CREATE TRIGGER "trg_update_git_hub_pull_request_task"
+BEFORE UPDATE ON __mj_bizappstasksgithub."GitHubPullRequestTask"
+FOR EACH ROW
+EXECUTE FUNCTION __mj_bizappstasksgithub."fn_trg_update_git_hub_pull_request_task"();
 
 
 -- ===================== Data (INSERT/UPDATE/DELETE) =====================
@@ -955,7 +1580,7 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'GitHubRepository',
          'vwGitHubRepositories',
-         '__mj_BizAppsTasksGitHub',
+         '__mj_bizappstasksgithub',
          TRUE,
          TRUE,
          FALSE,
@@ -975,7 +1600,7 @@ INSERT INTO ${mjSchema}."Entity" (
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -985,7 +1610,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -995,7 +1620,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('6b363236-31ab-477d-8188-08f5fa9942ef' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1034,7 +1659,7 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'GitHubIdentity',
          'vwGitHubIdentities',
-         '__mj_BizAppsTasksGitHub',
+         '__mj_bizappstasksgithub',
          TRUE,
          TRUE,
          FALSE,
@@ -1054,7 +1679,7 @@ INSERT INTO ${mjSchema}."Entity" (
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1064,7 +1689,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1074,7 +1699,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('c7cc2bcf-090e-4832-89c7-a051f302c393' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1113,7 +1738,7 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'GitHubIssueTask',
          'vwGitHubIssueTasks',
-         '__mj_BizAppsTasksGitHub',
+         '__mj_bizappstasksgithub',
          TRUE,
          TRUE,
          FALSE,
@@ -1133,7 +1758,7 @@ INSERT INTO ${mjSchema}."Entity" (
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1143,7 +1768,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1153,7 +1778,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('dc8e0f5b-e172-4fd5-b648-8b4544f8c605' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1192,7 +1817,7 @@ INSERT INTO ${mjSchema}."Entity" (
          NULL,
          'GitHubPullRequestTask',
          'vwGitHubPullRequestTasks',
-         '__mj_BizAppsTasksGitHub',
+         '__mj_bizappstasksgithub',
          TRUE,
          TRUE,
          FALSE,
@@ -1212,7 +1837,7 @@ INSERT INTO ${mjSchema}."Entity" (
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 0, 0, 0, NOW(), NOW()
+              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, FALSE, FALSE, FALSE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID) AND "RoleID" = CAST('E0AFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1222,7 +1847,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID) AND "RoleID" = CAST('DEAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -1232,7 +1857,7 @@ INSERT INTO ${mjSchema}."EntityPermission"
 
 INSERT INTO ${mjSchema}."EntityPermission"
                 ("EntityID", "RoleID", "Type", "CanRead", "CanCreate", "CanUpdate", "CanDelete", "__mj_CreatedAt", "__mj_UpdatedAt")
-              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', 1, 1, 1, 1, NOW(), NOW()
+              SELECT CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID), CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID), 'Allow', TRUE, TRUE, TRUE, TRUE, NOW(), NOW()
               WHERE NOT EXISTS (
                 SELECT 1 FROM ${mjSchema}."EntityPermission"
                 WHERE "EntityID" = CAST('a6b673f8-43bc-4875-aff6-ac620592822e' AS UUID) AND "RoleID" = CAST('DFAFCCEC-6A37-EF11-86D4-000D3A4E707E' AS UUID) AND "Type" = 'Allow'
@@ -5550,7 +6175,7 @@ UPDATE ${mjSchema}."Entity"
             WHERE e."AllowUserSearchAPI" = TRUE
               AND e."AutoUpdateAllowUserSearchAPI" = TRUE
               AND e."VirtualEntity" = FALSE
-              AND COALESCE(e."FullTextSearchEnabled", 0) = 0
+              AND COALESCE(e."FullTextSearchEnabled", FALSE) = FALSE
               AND e."SchemaName" NOT IN ('${mjSchema}','__mj_BizAppsAccounting','__mj_BizAppsCommon','__mj_BizAppsOrders','__mj_BizAppsTasks','sys')
               AND NOT EXISTS (
                SELECT 1 FROM ${mjSchema}."EntityField" f2
