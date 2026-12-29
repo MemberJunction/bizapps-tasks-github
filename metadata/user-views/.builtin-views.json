@@ -1,0 +1,375 @@
+[
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Tasks_GitHub: Git Hub Issue Tasks",
+      "Name": "GitHub Issues — Triage & Planning Board",
+      "Description": "Kanban workflow board of synced GitHub Issue Tasks grouped by task Status with Repository swimlanes, estimated-hour rollups, and Master-Detail Grid access to the live Issue Hero panel, assignees, and linked Pull Requests.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "Status", "operator": "neq", "value": "Cancelled" }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"GitHubUpdatedAt\",\"direction\":\"desc\"},{\"field\":\"Number\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Kanban",
+      "GridState": {
+        "sortSettings": [
+          { "field": "GitHubUpdatedAt", "dir": "desc" },
+          { "field": "Number", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "Name", "DisplayName": "Issue Title", "orderIndex": 0, "width": 270, "pinned": "left" },
+          { "Name": "Repository", "DisplayName": "Repository", "orderIndex": 1, "width": 180 },
+          { "Name": "Number", "DisplayName": "#", "orderIndex": 2, "width": 75, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "State", "DisplayName": "GitHub State", "orderIndex": 3, "width": 110 },
+          { "Name": "Status", "DisplayName": "Task Status", "orderIndex": 4, "width": 115 },
+          { "Name": "Priority", "DisplayName": "Priority", "orderIndex": 5, "width": 100 },
+          { "Name": "AuthorLogin", "DisplayName": "Author", "orderIndex": 6, "width": 135 },
+          { "Name": "Milestone", "DisplayName": "Milestone", "orderIndex": 7, "width": 145 },
+          { "Name": "HoursEstimated", "DisplayName": "Est. Hours", "orderIndex": 8, "width": 105, "format": { "type": "number", "decimals": 1, "align": "right" } },
+          { "Name": "PercentComplete", "DisplayName": "Progress %", "orderIndex": 9, "width": 105, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "DueAt", "DisplayName": "Due Date", "orderIndex": 10, "width": 130, "format": { "type": "date", "dateFormat": "medium" } },
+          { "Name": "GitHubUpdatedAt", "DisplayName": "GH Updated", "orderIndex": 11, "width": 160, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Kanban",
+            "config": {
+              "groupByField": "Status",
+              "columnOrder": ["Open", "InProgress", "Blocked", "Completed"],
+              "swimlaneField": "Repository",
+              "summaryField": "HoursEstimated",
+              "summaryOp": "sum",
+              "summaryFormat": "number",
+              "titleField": "Name",
+              "subtitleField": "AuthorLogin",
+              "badgeField": "State",
+              "dueDateField": "DueAt",
+              "priorityField": "Priority",
+              "progressField": "PercentComplete",
+              "sortByField": "GitHubUpdatedAt",
+              "sortDirection": "desc",
+              "includeUnassignedColumn": false,
+              "allowCardDrag": true,
+              "enableQuickAdd": false
+            }
+          },
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "Name": "count",
+                "HoursEstimated": "sum"
+              },
+              "conditionalFormatRules": [
+                { "id": "gh-iss-open", "field": "State", "style": "badge", "op": "eq", "value": "open", "tone": "info" },
+                { "id": "gh-iss-closed", "field": "State", "style": "badge", "op": "eq", "value": "closed", "tone": "success" },
+                { "id": "gh-iss-blocked", "field": "Status", "style": "badge", "op": "eq", "value": "Blocked", "tone": "error" },
+                { "id": "gh-iss-prio-crit", "field": "Priority", "style": "badge", "op": "eq", "value": "Critical", "tone": "error" },
+                { "id": "gh-iss-prio-high", "field": "Priority", "style": "badge", "op": "eq", "value": "High", "tone": "warning" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "gh-issue-hero-panel",
+                    "type": "form-contribution",
+                    "title": "Issue Summary",
+                    "contributionKey": "issue-hero",
+                    "registrationKey": "github-tasks:issue-hero-panel",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "gh-issue-linked-prs",
+                    "type": "related-view",
+                    "title": "Linked Pull Requests",
+                    "relatedEntityName": "MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks",
+                    "foreignKeyField": "LinkedIssueTaskID",
+                    "viewType": "Grid",
+                    "maxRows": 25
+                  },
+                  {
+                    "id": "gh-issue-assignments",
+                    "type": "related-view",
+                    "title": "Assignees",
+                    "relatedEntityName": "MJ_BizApps_Tasks: Task Assignments",
+                    "foreignKeyField": "TaskID",
+                    "viewType": "Grid",
+                    "maxRows": 25
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "63F0EB4D-9765-48AB-AE37-017D02F8131B"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks",
+      "Name": "GitHub Pull Requests — Review & CI Console",
+      "Description": "Master-Detail Pull Request review queue with CI check and review-decision badges, sticky diff and effort totals, live Pull Request Hero panel, reviewers, comments, and switchable Review Kanban mode.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": []
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"GitHubUpdatedAt\",\"direction\":\"desc\"},{\"field\":\"Number\",\"direction\":\"desc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Grid",
+      "GridState": {
+        "sortSettings": [
+          { "field": "GitHubUpdatedAt", "dir": "desc" },
+          { "field": "Number", "dir": "desc" }
+        ],
+        "columnSettings": [
+          { "Name": "Name", "DisplayName": "Pull Request", "orderIndex": 0, "width": 265, "pinned": "left" },
+          { "Name": "Repository", "DisplayName": "Repository", "orderIndex": 1, "width": 175 },
+          { "Name": "Number", "DisplayName": "PR #", "orderIndex": 2, "width": 75, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "State", "DisplayName": "State", "orderIndex": 3, "width": 95 },
+          { "Name": "IsDraft", "DisplayName": "Draft", "orderIndex": 4, "width": 80, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "ReviewDecision", "DisplayName": "Review", "orderIndex": 5, "width": 155 },
+          { "Name": "ChecksStatus", "DisplayName": "CI Checks", "orderIndex": 6, "width": 110 },
+          { "Name": "AuthorLogin", "DisplayName": "Author", "orderIndex": 7, "width": 135 },
+          { "Name": "HeadBranch", "DisplayName": "Head Branch", "orderIndex": 8, "width": 165 },
+          { "Name": "ChangedFiles", "DisplayName": "Files", "orderIndex": 9, "width": 80, "format": { "type": "number", "decimals": 0, "align": "right" } },
+          { "Name": "Additions", "DisplayName": "+Lines", "orderIndex": 10, "width": 90, "format": { "type": "number", "decimals": 0, "thousandsSeparator": true, "align": "right" } },
+          { "Name": "Deletions", "DisplayName": "-Lines", "orderIndex": 11, "width": 90, "format": { "type": "number", "decimals": 0, "thousandsSeparator": true, "align": "right" } },
+          { "Name": "GitHubUpdatedAt", "DisplayName": "GH Updated", "orderIndex": 12, "width": 160, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "grid",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "showTotalsFooter": true,
+              "columnSummaries": {
+                "Name": "count",
+                "ChangedFiles": "sum",
+                "Additions": "sum",
+                "Deletions": "sum"
+              },
+              "conditionalFormatRules": [
+                { "id": "pr-open", "field": "State", "style": "badge", "op": "eq", "value": "open", "tone": "info" },
+                { "id": "pr-merged", "field": "State", "style": "badge", "op": "eq", "value": "merged", "tone": "success" },
+                { "id": "pr-closed", "field": "State", "style": "badge", "op": "eq", "value": "closed", "tone": "neutral" },
+                { "id": "pr-approved", "field": "ReviewDecision", "style": "badge", "op": "eq", "value": "APPROVED", "tone": "success" },
+                { "id": "pr-changes", "field": "ReviewDecision", "style": "badge", "op": "eq", "value": "CHANGES_REQUESTED", "tone": "error" },
+                { "id": "pr-review-req", "field": "ReviewDecision", "style": "badge", "op": "eq", "value": "REVIEW_REQUIRED", "tone": "warning" },
+                { "id": "ci-pass", "field": "ChecksStatus", "style": "badge", "op": "eq", "value": "Passing", "tone": "success" },
+                { "id": "ci-fail", "field": "ChecksStatus", "style": "badge", "op": "eq", "value": "Failing", "tone": "error" },
+                { "id": "ci-pend", "field": "ChecksStatus", "style": "badge", "op": "eq", "value": "Pending", "tone": "warning" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "gh-pr-hero-panel",
+                    "type": "form-contribution",
+                    "title": "Pull Request Overview",
+                    "contributionKey": "pull-request-hero",
+                    "registrationKey": "github-tasks:pull-request-hero-panel",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "gh-pr-telemetry",
+                    "type": "record-overview",
+                    "title": "Branch & Diff Telemetry",
+                    "fields": ["Repository", "Number", "State", "IsDraft", "HeadBranch", "BaseBranch", "ReviewDecision", "ChecksStatus", "ChangedFiles", "Additions", "Deletions", "LinkedIssueTask", "Milestone", "DueAt", "HtmlURL"],
+                    "columns": 3,
+                    "showOpenRecordButton": true,
+                    "mode": "summary"
+                  },
+                  {
+                    "id": "gh-pr-assignments",
+                    "type": "related-view",
+                    "title": "Reviewers & Assignees",
+                    "relatedEntityName": "MJ_BizApps_Tasks: Task Assignments",
+                    "foreignKeyField": "TaskID",
+                    "viewType": "Grid",
+                    "maxRows": 25
+                  },
+                  {
+                    "id": "gh-pr-comments",
+                    "type": "related-view",
+                    "title": "Task Comments",
+                    "relatedEntityName": "MJ_BizApps_Tasks: Task Comments",
+                    "foreignKeyField": "TaskID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Kanban",
+            "config": {
+              "groupByField": "ReviewDecision",
+              "columnOrder": ["REVIEW_REQUIRED", "CHANGES_REQUESTED", "APPROVED"],
+              "swimlaneField": "Repository",
+              "titleField": "Name",
+              "subtitleField": "AuthorLogin",
+              "badgeField": "ChecksStatus",
+              "dueDateField": "DueAt",
+              "priorityField": "Priority",
+              "sortByField": "GitHubUpdatedAt",
+              "sortDirection": "desc",
+              "includeUnassignedColumn": true,
+              "unassignedLabel": "No Review Decision",
+              "allowCardDrag": false,
+              "enableQuickAdd": false
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "FC062047-7771-468D-890B-75513F133AB0"
+    }
+  },
+  {
+    "fields": {
+      "UserID": "@lookup:MJ: Users.Email=not.set@nowhere.com",
+      "EntityID": "@lookup:MJ: Entities.Name=MJ_BizApps_Tasks_GitHub: Git Hub Repositories",
+      "Name": "GitHub Repositories — Tracked Portfolio",
+      "Description": "Owner-grouped visual catalog of actively tracked GitHub repositories with Master-Detail Grid access to the live Repository Overview panel plus synced Issue Tasks and Pull Request Tasks.",
+      "CategoryID": null,
+      "IsShared": true,
+      "IsDefault": false,
+      "CustomFilterState": false,
+      "SmartFilterEnabled": false,
+      "FilterState": {
+        "logic": "and",
+        "filters": [
+          { "field": "IsTracked", "operator": "eq", "value": true }
+        ]
+      },
+      "WhereClause": "",
+      "CustomWhereClause": false,
+      "SortState": "[{\"field\":\"Owner\",\"direction\":\"asc\"},{\"field\":\"Name\",\"direction\":\"asc\"}]",
+      "ViewTypeID": "@lookup:MJ: View Types.Name=Cards",
+      "GridState": {
+        "sortSettings": [
+          { "field": "Owner", "dir": "asc" },
+          { "field": "Name", "dir": "asc" }
+        ],
+        "columnSettings": [
+          { "Name": "Name", "DisplayName": "Repository", "orderIndex": 0, "width": 230, "pinned": "left" },
+          { "Name": "Owner", "DisplayName": "Owner / Org", "orderIndex": 1, "width": 170 },
+          { "Name": "DefaultBranch", "DisplayName": "Default Branch", "orderIndex": 2, "width": 135 },
+          { "Name": "ImportRule", "DisplayName": "Import Rule", "orderIndex": 3, "width": 135 },
+          { "Name": "IsTracked", "DisplayName": "Tracked", "orderIndex": 4, "width": 90, "format": { "type": "boolean", "booleanDisplay": "icon" } },
+          { "Name": "Organization", "DisplayName": "Organization", "orderIndex": 5, "width": 180 },
+          { "Name": "__mj_UpdatedAt", "DisplayName": "Updated", "orderIndex": 6, "width": 160, "format": { "type": "datetime", "dateFormat": "medium" } }
+        ]
+      },
+      "DisplayState": {
+        "defaultMode": "cards",
+        "viewTypeConfigs": [
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Cards",
+            "config": {
+              "layout": "magazine",
+              "titleField": "Name",
+              "subtitleField": "Owner",
+              "badgeField": "ImportRule",
+              "footerFields": ["DefaultBranch", "IsTracked", "Organization"],
+              "groupByField": "Owner",
+              "showQuickActions": true,
+              "enableMultiSelect": false
+            }
+          },
+          {
+            "viewTypeId": "@lookup:MJ: View Types.Name=Grid",
+            "config": {
+              "density": "comfortable",
+              "showColumnFilters": false,
+              "conditionalFormatRules": [
+                { "id": "repo-rule-all", "field": "ImportRule", "style": "badge", "op": "eq", "value": "All", "tone": "brand" },
+                { "id": "repo-rule-assigned", "field": "ImportRule", "style": "badge", "op": "eq", "value": "AssignedOnly", "tone": "info" }
+              ],
+              "masterDetail": {
+                "enabled": true,
+                "layout": "tabbed",
+                "maxDepth": 2,
+                "allowMultipleExpanded": true,
+                "panels": [
+                  {
+                    "id": "gh-repo-overview-panel",
+                    "type": "form-contribution",
+                    "title": "Repository Overview",
+                    "contributionKey": "repository-overview",
+                    "registrationKey": "github-tasks:repository-overview-panel",
+                    "source": "class",
+                    "showChrome": false
+                  },
+                  {
+                    "id": "gh-repo-issues",
+                    "type": "related-view",
+                    "title": "GitHub Issue Tasks",
+                    "relatedEntityName": "MJ_BizApps_Tasks_GitHub: Git Hub Issue Tasks",
+                    "foreignKeyField": "RepositoryID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  },
+                  {
+                    "id": "gh-repo-prs",
+                    "type": "related-view",
+                    "title": "GitHub Pull Request Tasks",
+                    "relatedEntityName": "MJ_BizApps_Tasks_GitHub: Git Hub Pull Request Tasks",
+                    "foreignKeyField": "RepositoryID",
+                    "viewType": "Grid",
+                    "maxRows": 50
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ApprovalStatus": "Approved"
+    },
+    "primaryKey": {
+      "ID": "73013964-47E3-4B69-B15B-AF254BE28174"
+    }
+  }
+]

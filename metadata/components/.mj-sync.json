@@ -2,6 +2,6 @@
   "entity": "MJ: Components",
   "filePattern": "**/.*.json",
   "pull": {
-    "filter": "Namespace = 'TasksGitHub/Widgets'"
+    "filter": "Namespace = 'Tasks/GitHub/Widgets'"
   }
 }

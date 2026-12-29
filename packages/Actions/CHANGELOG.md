@@ -1,5 +1,13 @@
 # @mj-biz-apps/tasks-github-actions
 
+## 7.1.0
+
+### Patch Changes
+
+- Updated dependencies [5260151]
+  - @mj-biz-apps/tasks-github-entities@7.1.0
+  - @mj-biz-apps/tasks-github-core@7.1.0
+
 ## 7.0.1
 
 ### Patch Changes
