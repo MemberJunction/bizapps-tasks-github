@@ -1,5 +1,13 @@
 # @mj-biz-apps/tasks-github-ng
 
+## 7.1.0
+
+### Patch Changes
+
+- 5567bd3: Normalize the GitHub Tasks widget `Namespace` from `TasksGitHub/Widgets` to `Tasks/GitHub/Widgets` in `metadata/components/.tasks-github-components.json` (both `fields.Namespace` and `Specification.namespace`) and `metadata/components/.mj-sync.json`'s pull filter to match the `<App>/<SubApp>/Widgets` BizApps convention. Historical append-only SQL migrations are unchanged.
+- Updated dependencies [5260151]
+  - @mj-biz-apps/tasks-github-entities@7.1.0
+
 ## 7.0.1
 
 ### Patch Changes
