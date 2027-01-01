@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UserInfo } from '@memberjunction/core';
+import { GitHubSyncNotificationService } from '@mj-biz-apps/tasks-github-core';
 
 vi.mock('@memberjunction/server', () => ({
     ApiRoute: (subpath: string) => {
@@ -20,6 +21,80 @@ import {
 } from '../webhookMiddleware.js';
 
 describe('BizApps Tasks GitHub Server Webhook Middleware', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('emits Tasks GitHub: Sync Failed notification on webhook signature verification failure without disrupting HTTP 401', async () => {
+        const notifySpy = vi
+            .spyOn(GitHubSyncNotificationService.Instance, 'NotifySyncFailed')
+            .mockResolvedValue(1);
+
+        const contextUser = { ID: '99999999-9999-4999-8999-000000000001' } as UserInfo;
+        const handler = createGitHubTasksWebhookHandler({
+            resolveContextUser: () => contextUser,
+            webhookSecret: 'secret-123',
+        });
+
+        let statusCode = 0;
+        let responseBody: Record<string, string | boolean | null | undefined> = {};
+        const mockRes = {
+            status(code: number) {
+                statusCode = code;
+                return mockRes;
+            },
+            json(payload: Record<string, string | boolean | null | undefined>) {
+                responseBody = payload;
+            },
+        };
+
+        const payload = JSON.stringify({
+            action: 'opened',
+            repository: { owner: { login: 'MemberJunction' }, name: 'bizapps-tasks-github' },
+        });
+        await handler(
+            {
+                headers: {
+                    'x-github-event': 'issues',
+                    'x-github-delivery': 'delivery-mw-bad-sig',
+                    'x-hub-signature-256': 'sha256=' + '0'.repeat(64),
+                },
+                rawBody: payload,
+            },
+            mockRes,
+        );
+
+        expect(statusCode).toBe(401);
+        expect(responseBody.ok).toBe(false);
+        expect(notifySpy).toHaveBeenCalledTimes(1);
+        expect(notifySpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                failureCategory: 'webhook_verification',
+                repositoryFullName: 'MemberJunction/bizapps-tasks-github',
+                eventName: 'issues',
+                deliveryId: 'delivery-mw-bad-sig',
+                contextUser,
+            }),
+        );
+
+        // Even if notification emission throws, HTTP 401 response is preserved cleanly
+        notifySpy.mockRejectedValueOnce(new Error('Notification engine unavailable'));
+        statusCode = 0;
+        responseBody = {};
+        await handler(
+            {
+                headers: {
+                    'x-github-event': 'issues',
+                    'x-github-delivery': 'delivery-mw-degraded',
+                },
+                rawBody: payload,
+            },
+            mockRes,
+        );
+        expect(statusCode).toBe(401);
+        expect(responseBody.ok).toBe(false);
+    });
+
     it('rejects missing context user with 503, empty bodies with 400, and invalid signatures with 401', async () => {
         const noUserHandler = createGitHubTasksWebhookHandler({
             resolveContextUser: () => undefined,

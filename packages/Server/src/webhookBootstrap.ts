@@ -1,10 +1,15 @@
 import { LogError, type IMetadataProvider, type IRunViewProvider, type UserInfo } from '@memberjunction/core';
 import {
     DEFAULT_GITHUB_TASKS_LIMITS,
+    ExtractRepositoryFullNameFromRawWebhookPayload,
+    GitHubSyncNotificationService,
     GitHubTasksLimitsResolver,
     GitHubWebhookService,
     HasConfiguredGitHubWebhookSecret,
+    IsGitHubSyncFailureNotified,
+    MarkGitHubSyncFailureNotified,
     ResolveGitHubWebhookSecret,
+    type GitHubSyncFailureCategory,
 } from '@mj-biz-apps/tasks-github-core';
 import { resolveDefaultWebhookContextUser } from './webhookMiddleware.js';
 
@@ -244,6 +249,39 @@ async function resolveEffectiveWebhookSecret(
     });
 }
 
+async function notifyBootstrapWebhookFailureBestEffort(params: {
+    failureCategory: GitHubSyncFailureCategory;
+    errorMessage: string;
+    rawPayload: string;
+    eventName: string;
+    deliveryId: string;
+    options: GitHubWebhookMountOptions;
+    contextUser?: UserInfo;
+    skipContextUserLookup?: boolean;
+}): Promise<void> {
+    try {
+        let effectiveUser = params.contextUser;
+        if (!effectiveUser && !params.skipContextUserLookup) {
+            effectiveUser = await resolveOptionalContextUser(params.options);
+        }
+        if (!effectiveUser) {
+            return;
+        }
+        await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+            failureCategory: params.failureCategory,
+            errorMessage: params.errorMessage,
+            repositoryFullName: ExtractRepositoryFullNameFromRawWebhookPayload(params.rawPayload),
+            credentialId: params.options.credentialId,
+            eventName: params.eventName || undefined,
+            deliveryId: params.deliveryId || undefined,
+            contextUser: effectiveUser,
+            provider: params.options.provider,
+        });
+    } catch {
+        // Best-effort notification: never disrupt webhook HTTP responses
+    }
+}
+
 function resolveMountMaxBodyBytes(options: GitHubWebhookMountOptions): number {
     return typeof options.maxBodyBytes === 'number' && Number.isFinite(options.maxBodyBytes) && options.maxBodyBytes > 0
         ? GitHubTasksLimitsResolver.GetLimits({
@@ -340,6 +378,14 @@ export function MountGitHubWebhookEndpoint(
         const rawPayload = rawBuffer.toString('utf8');
 
         if (!signatureHeader || !signatureHeader.startsWith('sha256=')) {
+            await notifyBootstrapWebhookFailureBestEffort({
+                failureCategory: 'webhook_verification',
+                errorMessage: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
+                rawPayload,
+                eventName,
+                deliveryId,
+                options,
+            });
             res.status(401).json({
                 ok: false,
                 error: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
@@ -347,9 +393,9 @@ export function MountGitHubWebhookEndpoint(
             return;
         }
 
+        let contextUser: UserInfo | undefined = undefined;
         try {
             const immediateSecret = (options.webhookSecret ?? process.env.GITHUB_WEBHOOK_SECRET ?? '').trim();
-            let contextUser: UserInfo | undefined = undefined;
             let resolvedContextUser = false;
 
             let effectiveSecret: string | null = immediateSecret.length > 0 ? immediateSecret : null;
@@ -362,17 +408,39 @@ export function MountGitHubWebhookEndpoint(
             }
 
             if (!effectiveSecret) {
+                const reason = 'Webhook secret is not configured; refusing unverified delivery (fail-closed)';
+                await notifyBootstrapWebhookFailureBestEffort({
+                    failureCategory: 'webhook_verification',
+                    errorMessage: reason,
+                    rawPayload,
+                    eventName,
+                    deliveryId,
+                    options,
+                    contextUser,
+                    skipContextUserLookup: resolvedContextUser,
+                });
                 res.status(401).json({
                     ok: false,
-                    error: 'Webhook secret is not configured; refusing unverified delivery (fail-closed)',
+                    error: reason,
                 });
                 return;
             }
 
             if (!GitHubWebhookService.Instance.VerifySignature(rawPayload, signatureHeader, effectiveSecret)) {
+                const reason = 'X-Hub-Signature-256 HMAC-SHA256 verification failed';
+                await notifyBootstrapWebhookFailureBestEffort({
+                    failureCategory: 'webhook_verification',
+                    errorMessage: reason,
+                    rawPayload,
+                    eventName,
+                    deliveryId,
+                    options,
+                    contextUser,
+                    skipContextUserLookup: resolvedContextUser,
+                });
                 res.status(401).json({
                     ok: false,
-                    error: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
+                    error: reason,
                 });
                 return;
             }
@@ -453,7 +521,21 @@ export function MountGitHubWebhookEndpoint(
                 taskId: outcome.syncResult?.taskId ?? null,
             });
         } catch (err) {
-            LogError(err instanceof Error ? err : new Error(String(err)));
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            LogError(errorObj);
+            if (!IsGitHubSyncFailureNotified(errorObj)) {
+                await notifyBootstrapWebhookFailureBestEffort({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    rawPayload,
+                    eventName,
+                    deliveryId,
+                    options,
+                    contextUser,
+                    skipContextUserLookup: true,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
             res.status(500).json({
                 ok: false,
                 error: 'Internal webhook processing error',
