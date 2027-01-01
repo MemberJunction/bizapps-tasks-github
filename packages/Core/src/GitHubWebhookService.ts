@@ -17,6 +17,12 @@ import {
     type GitHubTasksLimitsOverride,
 } from './GitHubTasksLimits.js';
 import { GitHubTaskSyncService } from './GitHubTaskSyncService.js';
+import {
+    ExtractRepositoryFullNameFromRawWebhookPayload,
+    GitHubSyncNotificationService,
+    IsGitHubSyncFailureNotified,
+    MarkGitHubSyncFailureNotified,
+} from './GitHubSyncNotificationService.js';
 import { DEFAULT_GITHUB_API_BASE_URL, ResolveGitHubVaultAuth } from './GitHubVaultAuthResolver.js';
 import type {
     GitHubIssueStateReason,
@@ -502,16 +508,36 @@ export class GitHubWebhookService extends BaseSingleton<GitHubWebhookService> {
      */
     public async HandleWebhook(params: HandleGitHubWebhookParams): Promise<HandleGitHubWebhookResult> {
         if (!params.webhookSecret || params.webhookSecret.trim().length === 0) {
+            const reason = 'Webhook secret is not configured; refusing unverified delivery (fail-closed)';
+            await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                failureCategory: 'webhook_verification',
+                errorMessage: reason,
+                repositoryFullName: ExtractRepositoryFullNameFromRawWebhookPayload(params.rawPayload),
+                eventName: params.eventName,
+                deliveryId: params.deliveryId,
+                contextUser: params.contextUser,
+                provider: params.provider,
+            });
             return {
                 status: 'invalid_signature',
-                reason: 'Webhook secret is not configured; refusing unverified delivery (fail-closed)',
+                reason,
             };
         }
 
         if (!this.VerifySignature(params.rawPayload, params.signatureHeader, params.webhookSecret)) {
+            const reason = 'X-Hub-Signature-256 HMAC-SHA256 verification failed';
+            await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                failureCategory: 'webhook_verification',
+                errorMessage: reason,
+                repositoryFullName: ExtractRepositoryFullNameFromRawWebhookPayload(params.rawPayload),
+                eventName: params.eventName,
+                deliveryId: params.deliveryId,
+                contextUser: params.contextUser,
+                provider: params.provider,
+            });
             return {
                 status: 'invalid_signature',
-                reason: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
+                reason,
             };
         }
 
@@ -558,62 +584,88 @@ export class GitHubWebhookService extends BaseSingleton<GitHubWebhookService> {
         }
 
         const md = params.provider ?? Metadata.Provider;
-        const engine = GitHubTasksEngineBase.Instance;
-        await engine.EnsureLoaded(params.contextUser, params.provider);
-        if (engine.CanReadRepositories(params.contextUser, params.provider) && !engine.IsPropertyLoaded('_repositories')) {
-            throw new Error(`Failed querying GitHubRepository for webhook '${owner}/${repoName}': engine load failed`);
-        }
+        let repository: mjBizAppsTasksGitHubGitHubRepositoryEntity | null = null;
+        try {
+            const engine = GitHubTasksEngineBase.Instance;
+            await engine.EnsureLoaded(params.contextUser, params.provider);
+            if (engine.CanReadRepositories(params.contextUser, params.provider) && !engine.IsPropertyLoaded('_repositories')) {
+                throw new Error(`Failed querying GitHubRepository for webhook '${owner}/${repoName}': engine load failed`);
+            }
 
-        const repository = engine.RepositoryByFullName(`${owner}/${repoName}`) ?? null;
-        if (!repository || !repository.IsTracked) {
+            repository = engine.RepositoryByFullName(`${owner}/${repoName}`) ?? null;
+            if (!repository || !repository.IsTracked) {
+                this.recordDeliveryId(cleanDeliveryId);
+                return {
+                    status: 'ignored',
+                    reason: `Repository '${owner}/${repoName}' is not registered or not tracked`,
+                };
+            }
+
+            if (cleanEvent === 'check_suite' || cleanEvent === 'check_run') {
+                return await this.handleCheckEvent(
+                    cleanEvent,
+                    parsed,
+                    repository,
+                    cleanDeliveryId,
+                    params.contextUser,
+                    md as IMetadataProvider & IRunViewProvider,
+                );
+            }
+
+            const normalizedItem = await this.extractNormalizedItem(
+                cleanEvent,
+                parsed,
+                repository,
+                params.contextUser,
+                md,
+            );
+            if (!normalizedItem) {
+                return {
+                    status: 'validation_error',
+                    reason: `Webhook payload missing required ${cleanEvent} fields`,
+                };
+            }
+
+            const syncResult = await GitHubTaskSyncService.Instance.SyncSingleItem({
+                repository,
+                item: normalizedItem,
+                contextUser: params.contextUser,
+                runInference: params.runInference === true,
+                queueInference: params.queueInference === true,
+                provider: md as IMetadataProvider & IRunViewProvider,
+            });
+
             this.recordDeliveryId(cleanDeliveryId);
+
+            if (syncResult.action === 'skipped') {
+                return {
+                    status: 'ignored',
+                    reason: syncResult.reason ?? 'Item skipped by repository ImportRule',
+                    syncResult,
+                };
+            }
+
             return {
-                status: 'ignored',
-                reason: `Repository '${owner}/${repoName}' is not registered or not tracked`,
-            };
-        }
-
-        if (cleanEvent === 'check_suite' || cleanEvent === 'check_run') {
-            return this.handleCheckEvent(cleanEvent, parsed, repository, cleanDeliveryId, params.contextUser, md as IMetadataProvider & IRunViewProvider);
-        }
-
-        const normalizedItem = await this.extractNormalizedItem(
-            cleanEvent,
-            parsed,
-            repository,
-            params.contextUser,
-            md,
-        );
-        if (!normalizedItem) {
-            return {
-                status: 'validation_error',
-                reason: `Webhook payload missing required ${cleanEvent} fields`,
-            };
-        }
-
-        const syncResult = await GitHubTaskSyncService.Instance.SyncSingleItem({
-            repository,
-            item: normalizedItem,
-            contextUser: params.contextUser,
-            runInference: params.runInference === true,
-            queueInference: params.queueInference === true,
-            provider: md as IMetadataProvider & IRunViewProvider,
-        });
-
-        this.recordDeliveryId(cleanDeliveryId);
-
-        if (syncResult.action === 'skipped') {
-            return {
-                status: 'ignored',
-                reason: syncResult.reason ?? 'Item skipped by repository ImportRule',
+                status: 'synced',
                 syncResult,
             };
+        } catch (err) {
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            if (!IsGitHubSyncFailureNotified(errorObj)) {
+                await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    repositoryId: repository?.ID ?? undefined,
+                    repositoryFullName: `${owner}/${repoName}`,
+                    eventName: cleanEvent,
+                    deliveryId: cleanDeliveryId || undefined,
+                    contextUser: params.contextUser,
+                    provider: md as IMetadataProvider & IRunViewProvider,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
+            throw err;
         }
-
-        return {
-            status: 'synced',
-            syncResult,
-        };
     }
 
     private async handleCheckEvent(

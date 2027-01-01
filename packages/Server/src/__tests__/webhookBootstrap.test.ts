@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UserInfo } from '@memberjunction/core';
-import { GitHubWebhookService } from '@mj-biz-apps/tasks-github-core';
+import { GitHubSyncNotificationService, GitHubWebhookService } from '@mj-biz-apps/tasks-github-core';
 
 vi.mock('../generated/generated.js', () => ({}));
 
@@ -406,5 +406,63 @@ describe('MountGitHubWebhookEndpoint (Pilot Express Webhook Bootstrap)', () => {
                 process.env.GITHUB_WEBHOOK_SECRET = prevSecret;
             }
         }
+    });
+
+    it('emits Tasks GitHub: Sync Failed notification on bootstrap webhook verification failure and degrades gracefully on notification error', async () => {
+        const notifySpy = vi
+            .spyOn(GitHubSyncNotificationService.Instance, 'NotifySyncFailed')
+            .mockResolvedValue(1);
+
+        const app = new MockHostApp();
+        MountGitHubWebhookEndpoint(app, {
+            webhookSecret: 'bootstrap-secret',
+            resolveContextUser: () => TEST_CONTEXT_USER,
+        });
+        const postHandler = app.postRoutes.get('/webhooks/github')!;
+
+        const rawPayload = JSON.stringify({
+            repository: { full_name: 'MemberJunction/bizapps-tasks-github' },
+        });
+        const badSigRes = createMockResponse();
+        await postHandler(
+            {
+                headers: {
+                    'x-github-event': 'pull_request',
+                    'x-github-delivery': 'delivery-boot-bad-sig',
+                    'x-hub-signature-256': signPayload(rawPayload, 'wrong-secret'),
+                },
+                rawBody: rawPayload,
+            },
+            badSigRes.res,
+        );
+
+        expect(badSigRes.statusCode).toBe(401);
+        expect(badSigRes.body).toMatchObject({ ok: false });
+        expect(notifySpy).toHaveBeenCalledTimes(1);
+        expect(notifySpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                failureCategory: 'webhook_verification',
+                repositoryFullName: 'MemberJunction/bizapps-tasks-github',
+                eventName: 'pull_request',
+                deliveryId: 'delivery-boot-bad-sig',
+                contextUser: TEST_CONTEXT_USER,
+            }),
+        );
+
+        // Notification rejection must never break the 401 response
+        notifySpy.mockRejectedValueOnce(new Error('Notification delivery down'));
+        const degradedRes = createMockResponse();
+        await postHandler(
+            {
+                headers: {
+                    'x-github-event': 'pull_request',
+                    'x-github-delivery': 'delivery-boot-degraded',
+                },
+                rawBody: rawPayload,
+            },
+            degradedRes.res,
+        );
+        expect(degradedRes.statusCode).toBe(401);
+        expect(degradedRes.body).toMatchObject({ ok: false });
     });
 });

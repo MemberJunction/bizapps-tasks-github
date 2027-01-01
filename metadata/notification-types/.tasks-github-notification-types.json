@@ -1,0 +1,27 @@
+[
+  {
+    "_comments": [
+      "Sent to Tasks GitHub repository admins when GitHub vault authentication fails, webhook verification fails, or repository sync fails."
+    ],
+    "fields": {
+      "Name": "Tasks GitHub: Sync Failed",
+      "Description": "Sent to Tasks GitHub repository admins when GitHub vault authentication fails, webhook verification fails, or repository sync fails.",
+      "DefaultInApp": true,
+      "DefaultEmail": true,
+      "DefaultSMS": false,
+      "AllowUserPreference": true,
+      "EmailTemplateID": null,
+      "SMSTemplateID": null,
+      "Icon": "fa-brands fa-github",
+      "Color": "#D32F2F",
+      "AutoExpireDays": 30,
+      "Priority": 10,
+      "DefaultPriority": "High",
+      "DefaultNeedsAction": true,
+      "WrapInBrandKit": true
+    },
+    "primaryKey": {
+      "ID": "D2DA7B81-6A37-4DCF-90E8-7B7A56AC35AC"
+    }
+  }
+]
