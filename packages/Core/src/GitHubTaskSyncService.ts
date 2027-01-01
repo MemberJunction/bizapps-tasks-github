@@ -34,6 +34,11 @@ import {
     type GitHubRestLimitsConfig,
     type GitHubTasksLimitsOverride,
 } from './GitHubTasksLimits.js';
+import {
+    GitHubSyncNotificationService,
+    IsGitHubSyncFailureNotified,
+    MarkGitHubSyncFailureNotified,
+} from './GitHubSyncNotificationService.js';
 import { ResolveGitHubVaultAuth } from './GitHubVaultAuthResolver.js';
 import { AssertValidUUID } from './sql-safety.js';
 import type {
@@ -228,9 +233,19 @@ export class DefaultGitHubRestRepositoryFetcher implements IGitHubRepositoryFetc
         });
 
         if (!auth || !auth.token) {
-            throw new Error(
+            const missingAuthErr = new Error(
                 `No GitHub credentials configured in MemberJunction Vault, Company Integrations, or environment (GITHUB_APP_* / GITHUB_TOKEN / GH_TOKEN); cannot fetch repository items for '${owner}/${name}'.`,
             );
+            await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                failureCategory: 'vault_auth',
+                errorMessage: missingAuthErr.message,
+                repositoryFullName: `${owner}/${name}`,
+                credentialId: this._options.credentialId ?? undefined,
+                contextUser,
+                provider: provider as (IMetadataProvider & IRunViewProvider) | undefined,
+            });
+            MarkGitHubSyncFailureNotified(missingAuthErr);
+            throw missingAuthErr;
         }
 
         const headers: Record<string, string> = {
@@ -486,23 +501,43 @@ export class GitHubTaskSyncService extends BaseSingleton<GitHubTaskSyncService> 
             ? AssertValidUUID(options.repositoryId, 'repositoryId')
             : null;
 
-        await engine.EnsureLoaded(options.contextUser, options.provider);
-        if (engine.CanReadRepositories(options.contextUser, options.provider) && !engine.IsPropertyLoaded('_repositories')) {
-            throw new Error('Failed loading GitHub repositories from GitHubTasksEngineBase');
+        let repos: readonly mjBizAppsTasksGitHubGitHubRepositoryEntity[];
+        let refContext: SyncReferenceContext;
+        try {
+            await engine.EnsureLoaded(options.contextUser, options.provider);
+            if (engine.CanReadRepositories(options.contextUser, options.provider) && !engine.IsPropertyLoaded('_repositories')) {
+                throw new Error('Failed loading GitHub repositories from GitHubTasksEngineBase');
+            }
+
+            repos = cleanRepositoryId
+                ? (() => {
+                      const found = engine.RepositoryById(cleanRepositoryId);
+                      return found ? [found] : [];
+                  })()
+                : engine.ActiveRepositories;
+
+            if (options.repositoryId && repos.length === 0) {
+                throw new Error(`GitHubRepository '${options.repositoryId}' not found`);
+            }
+
+            refContext = await this.loadReferenceContext(md, rv, options.contextUser);
+        } catch (err) {
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            const isNotFound = Boolean(options.repositoryId && errorObj.message.includes('not found'));
+            if (!isNotFound && !IsGitHubSyncFailureNotified(errorObj)) {
+                await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    repositoryId: cleanRepositoryId ?? undefined,
+                    credentialId: options.credentialId ?? undefined,
+                    contextUser: options.contextUser,
+                    provider: md as IMetadataProvider & IRunViewProvider,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
+            throw err;
         }
 
-        const repos: readonly mjBizAppsTasksGitHubGitHubRepositoryEntity[] = cleanRepositoryId
-            ? (() => {
-                  const found = engine.RepositoryById(cleanRepositoryId);
-                  return found ? [found] : [];
-              })()
-            : engine.ActiveRepositories;
-
-        if (options.repositoryId && repos.length === 0) {
-            throw new Error(`GitHubRepository '${options.repositoryId}' not found`);
-        }
-
-        const refContext = await this.loadReferenceContext(md, rv, options.contextUser);
         const summaries: RepositorySyncSummary[] = [];
 
         for (const repo of repos) {
@@ -520,52 +555,69 @@ export class GitHubTaskSyncService extends BaseSingleton<GitHubTaskSyncService> 
                 continue;
             }
 
-            const activeFetcher = await this.resolveRepositoryFetcher(options);
-            const items = options.items
-                ?? (await activeFetcher.FetchRepositoryItems(repo.Owner, repo.Name, options.contextUser, md));
+            try {
+                const activeFetcher = await this.resolveRepositoryFetcher(options);
+                const items = options.items
+                    ?? (await activeFetcher.FetchRepositoryItems(repo.Owner, repo.Name, options.contextUser, md));
 
-            const summary: RepositorySyncSummary = {
-                repositoryId: repo.ID,
-                repositoryFullName: `${repo.Owner}/${repo.Name}`,
-                created: 0,
-                updated: 0,
-                skipped: 0,
-                supersededDueAtSuggestions: 0,
-                inferredSuggestionsCreated: 0,
-                taskIds: [],
-            };
+                const summary: RepositorySyncSummary = {
+                    repositoryId: repo.ID,
+                    repositoryFullName: `${repo.Owner}/${repo.Name}`,
+                    created: 0,
+                    updated: 0,
+                    skipped: 0,
+                    supersededDueAtSuggestions: 0,
+                    inferredSuggestionsCreated: 0,
+                    taskIds: [],
+                };
 
-            const preloaded = items.length > 0
-                ? await this.preloadRepositoryExtensions(repo.ID, rv, options.contextUser)
-                : undefined;
+                const preloaded = items.length > 0
+                    ? await this.preloadRepositoryExtensions(repo.ID, rv, options.contextUser)
+                    : undefined;
 
-            for (const item of items) {
-                const res = await this.syncSingleItemWithContext(
-                    repo,
-                    item,
-                    refContext,
-                    options.contextUser,
-                    options.runInference !== false,
-                    false,
-                    md,
-                    rv,
-                    preloaded,
-                );
-                if (res.action === 'created') {
-                    summary.created += 1;
-                } else if (res.action === 'updated') {
-                    summary.updated += 1;
-                } else {
-                    summary.skipped += 1;
+                for (const item of items) {
+                    const res = await this.syncSingleItemWithContext(
+                        repo,
+                        item,
+                        refContext,
+                        options.contextUser,
+                        options.runInference !== false,
+                        false,
+                        md,
+                        rv,
+                        preloaded,
+                    );
+                    if (res.action === 'created') {
+                        summary.created += 1;
+                    } else if (res.action === 'updated') {
+                        summary.updated += 1;
+                    } else {
+                        summary.skipped += 1;
+                    }
+                    summary.supersededDueAtSuggestions += res.supersededDueAtSuggestions ?? 0;
+                    summary.inferredSuggestionsCreated += res.inferredSuggestionsCreated ?? 0;
+                    if (res.taskId) {
+                        summary.taskIds.push(res.taskId);
+                    }
                 }
-                summary.supersededDueAtSuggestions += res.supersededDueAtSuggestions ?? 0;
-                summary.inferredSuggestionsCreated += res.inferredSuggestionsCreated ?? 0;
-                if (res.taskId) {
-                    summary.taskIds.push(res.taskId);
+
+                summaries.push(summary);
+            } catch (err) {
+                const errorObj = err instanceof Error ? err : new Error(String(err));
+                if (!IsGitHubSyncFailureNotified(errorObj)) {
+                    await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                        failureCategory: 'sync_failed',
+                        errorMessage: errorObj.message,
+                        repositoryId: repo.ID,
+                        repositoryFullName: `${repo.Owner}/${repo.Name}`,
+                        credentialId: options.credentialId ?? undefined,
+                        contextUser: options.contextUser,
+                        provider: md as IMetadataProvider & IRunViewProvider,
+                    });
+                    MarkGitHubSyncFailureNotified(errorObj);
                 }
+                throw err;
             }
-
-            summaries.push(summary);
         }
 
         return summaries;
@@ -577,17 +629,33 @@ export class GitHubTaskSyncService extends BaseSingleton<GitHubTaskSyncService> 
     public async SyncSingleItem(options: SyncSingleItemOptions): Promise<SingleItemSyncResult> {
         const md = options.provider ?? Metadata.Provider;
         const rv = options.provider ? RunView.FromMetadataProvider(options.provider) : new RunView();
-        const refContext = await this.loadReferenceContext(md, rv, options.contextUser);
-        return this.syncSingleItemWithContext(
-            options.repository,
-            options.item,
-            refContext,
-            options.contextUser,
-            options.runInference === true,
-            options.queueInference === true,
-            md,
-            rv,
-        );
+        try {
+            const refContext = await this.loadReferenceContext(md, rv, options.contextUser);
+            return await this.syncSingleItemWithContext(
+                options.repository,
+                options.item,
+                refContext,
+                options.contextUser,
+                options.runInference === true,
+                options.queueInference === true,
+                md,
+                rv,
+            );
+        } catch (err) {
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            if (!IsGitHubSyncFailureNotified(errorObj)) {
+                await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    repositoryId: options.repository.ID,
+                    repositoryFullName: `${options.repository.Owner}/${options.repository.Name}`,
+                    contextUser: options.contextUser,
+                    provider: md as IMetadataProvider & IRunViewProvider,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
+            throw err;
+        }
     }
 
     private async syncSingleItemWithContext(
@@ -1425,53 +1493,69 @@ export class GitHubTaskSyncService extends BaseSingleton<GitHubTaskSyncService> 
             return { action: 'skipped', reason: 'Check event contains no head_sha' };
         }
 
-        const prRes = await rv.RunView<mjBizAppsTasksGitHubGitHubPullRequestTaskEntity>(
-            {
-                EntityName: GITHUB_PR_TASKS_ENTITY,
-                ExtraFilter: `RepositoryID = '${cleanRepoId}' AND HeadSha = '${EscapeSQLString(cleanSha)}'`,
-                ResultType: 'entity_object',
-            },
-            options.contextUser,
-        );
-        if (!prRes.Success) {
-            const errMsg = `Failed querying GitHubPullRequestTask for check event: ${prRes.ErrorMessage}`;
-            LogError(errMsg);
-            throw new Error(errMsg);
-        }
-
-        const candidates = (prRes.Results ?? []).filter(
-            (row) =>
-                (row.HeadSha ?? '').trim() === cleanSha
-                && (validNums.length === 0 || (typeof row.Number === 'number' && validNums.includes(row.Number))),
-        );
-        if (candidates.length === 0) {
-            return {
-                action: 'skipped',
-                reason: `No tracked GitHubPullRequestTask with HeadSha '${cleanSha}' matches the check event`,
-            };
-        }
-
         const md = options.provider ?? Metadata.Provider;
-        await RunWithEntityTransaction(md, async () => {
-            for (const prExt of candidates) {
-                prExt.ChecksStatus = options.checksStatus;
-                prExt.LastSyncedAt = new Date();
-                const saved = await prExt.Save();
-                if (!saved) {
-                    const errMsg = `Failed updating ChecksStatus on GitHubPullRequestTask '${prExt.ID}': ${prExt.LatestResult?.CompleteMessage ?? 'save failed'}`;
-                    LogError(errMsg);
-                    throw new Error(errMsg);
-                }
+        try {
+            const prRes = await rv.RunView<mjBizAppsTasksGitHubGitHubPullRequestTaskEntity>(
+                {
+                    EntityName: GITHUB_PR_TASKS_ENTITY,
+                    ExtraFilter: `RepositoryID = '${cleanRepoId}' AND HeadSha = '${EscapeSQLString(cleanSha)}'`,
+                    ResultType: 'entity_object',
+                },
+                options.contextUser,
+            );
+            if (!prRes.Success) {
+                const errMsg = `Failed querying GitHubPullRequestTask for check event: ${prRes.ErrorMessage}`;
+                LogError(errMsg);
+                throw new Error(errMsg);
             }
-        });
 
-        return {
-            action: 'updated',
-            taskId: candidates[0].ID,
-            bodyChanged: false,
-            supersededDueAtSuggestions: 0,
-            inferredSuggestionsCreated: 0,
-        };
+            const candidates = (prRes.Results ?? []).filter(
+                (row) =>
+                    (row.HeadSha ?? '').trim() === cleanSha
+                    && (validNums.length === 0 || (typeof row.Number === 'number' && validNums.includes(row.Number))),
+            );
+            if (candidates.length === 0) {
+                return {
+                    action: 'skipped',
+                    reason: `No tracked GitHubPullRequestTask with HeadSha '${cleanSha}' matches the check event`,
+                };
+            }
+
+            await RunWithEntityTransaction(md, async () => {
+                for (const prExt of candidates) {
+                    prExt.ChecksStatus = options.checksStatus;
+                    prExt.LastSyncedAt = new Date();
+                    const saved = await prExt.Save();
+                    if (!saved) {
+                        const errMsg = `Failed updating ChecksStatus on GitHubPullRequestTask '${prExt.ID}': ${prExt.LatestResult?.CompleteMessage ?? 'save failed'}`;
+                        LogError(errMsg);
+                        throw new Error(errMsg);
+                    }
+                }
+            });
+
+            return {
+                action: 'updated',
+                taskId: candidates[0].ID,
+                bodyChanged: false,
+                supersededDueAtSuggestions: 0,
+                inferredSuggestionsCreated: 0,
+            };
+        } catch (err) {
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            if (!IsGitHubSyncFailureNotified(errorObj)) {
+                await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    repositoryId: options.repository.ID,
+                    repositoryFullName: `${options.repository.Owner}/${options.repository.Name}`,
+                    contextUser: options.contextUser,
+                    provider: md as IMetadataProvider & IRunViewProvider,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
+            throw err;
+        }
     }
 
     private async isIssueContentUnchanged(

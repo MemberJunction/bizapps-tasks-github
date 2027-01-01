@@ -18,6 +18,11 @@ import {
     GitHubTasksLimitsResolver,
     type GitHubTasksLimitsOverride,
 } from './GitHubTasksLimits.js';
+import {
+    GitHubSyncNotificationService,
+    IsGitHubSyncFailureNotified,
+    MarkGitHubSyncFailureNotified,
+} from './GitHubSyncNotificationService.js';
 import { AssertValidUUID } from './sql-safety.js';
 
 export const GITHUB_INTEGRATION_NAME = 'GitHub';
@@ -578,6 +583,7 @@ async function resolveByCredentialIdOrName(
         fallbackOwner?: string;
         fallbackAllowedRepos?: string[];
     },
+    failureNotes?: string[],
 ): Promise<ResolvedGitHubVaultAuth | null> {
     const loaded = await ensureCredentialEngineLoaded(contextUser, provider);
     if (!loaded) {
@@ -589,11 +595,15 @@ async function resolveByCredentialIdOrName(
     if (cleanId) {
         const match = CredentialEngine.Instance.GetCredentialById(cleanId);
         if (!match) {
-            LogError(`ResolveGitHubVaultAuth: MJ: Credentials record '${cleanId}' was not found.`);
+            const msg = `ResolveGitHubVaultAuth: MJ: Credentials record '${cleanId}' was not found.`;
+            LogError(msg);
+            failureNotes?.push(msg);
             return null;
         }
         if (match.IsActive === false) {
-            LogError(`ResolveGitHubVaultAuth: MJ: Credentials record '${match.Name}' is inactive.`);
+            const msg = `ResolveGitHubVaultAuth: MJ: Credentials record '${match.Name}' is inactive.`;
+            LogError(msg);
+            failureNotes?.push(msg);
             return null;
         }
         targetName = match.Name;
@@ -805,6 +815,7 @@ async function resolveDefaultVaultCredential(
         permissions?: GitHubInstallationPermissions;
         fetchImpl?: typeof fetch;
     },
+    failureNotes?: string[],
 ): Promise<ResolvedGitHubVaultAuth | null> {
     const loaded = await ensureCredentialEngineLoaded(contextUser, provider);
     if (!loaded) {
@@ -833,6 +844,8 @@ async function resolveDefaultVaultCredential(
             if (err instanceof GitHubRepoNotAllowedError) {
                 throw err;
             }
+            const errMsg = err instanceof Error ? err.message : String(err);
+            failureNotes?.push(`Default '${typeName}' credential '${defaultCred.Name}' failed: ${errMsg}`);
         }
     }
     return null;
@@ -910,43 +923,87 @@ export async function ResolveGitHubVaultAuth(
         permissions: options.permissions,
         fetchImpl: options.fetchImpl,
     };
+    const targetRepoFullName = options.targetRepository
+        ? `${options.targetRepository.owner}/${options.targetRepository.repo}`
+        : undefined;
+    const failureNotes: string[] = [];
 
-    if (options.credentialId || options.credentialName) {
-        const explicit = await resolveByCredentialIdOrName(
-            options.credentialId,
-            options.credentialName,
+    try {
+        if (options.credentialId || options.credentialName) {
+            const explicit = await resolveByCredentialIdOrName(
+                options.credentialId,
+                options.credentialName,
+                options.contextUser,
+                options.provider,
+                hydrateOpts,
+                failureNotes,
+            );
+            if (explicit) {
+                return explicit;
+            }
+        }
+
+        if (options.useUserDelegatedAuth && options.contextUser?.ID) {
+            const delegated = await resolveUserDelegated3LO(options.contextUser, options.provider, hydrateOpts);
+            if (delegated) {
+                return delegated;
+            }
+        }
+
+        const fromCompany = await resolveFromCompanyIntegrations(
+            options.companyId,
             options.contextUser,
             options.provider,
             hydrateOpts,
         );
-        if (explicit) {
-            return explicit;
+        if (fromCompany) {
+            return fromCompany;
         }
-    }
 
-    if (options.useUserDelegatedAuth && options.contextUser?.ID) {
-        const delegated = await resolveUserDelegated3LO(options.contextUser, options.provider, hydrateOpts);
-        if (delegated) {
-            return delegated;
+        const defaultCred = await resolveDefaultVaultCredential(
+            options.contextUser,
+            options.provider,
+            hydrateOpts,
+            failureNotes,
+        );
+        if (defaultCred) {
+            return defaultCred;
         }
-    }
 
-    const fromCompany = await resolveFromCompanyIntegrations(
-        options.companyId,
-        options.contextUser,
-        options.provider,
-        hydrateOpts,
-    );
-    if (fromCompany) {
-        return fromCompany;
-    }
+        const fromEnv = await resolveFromEnvironment(options.env ?? process.env, hydrateOpts);
+        if (fromEnv) {
+            return fromEnv;
+        }
 
-    const defaultCred = await resolveDefaultVaultCredential(options.contextUser, options.provider, hydrateOpts);
-    if (defaultCred) {
-        return defaultCred;
-    }
+        if (failureNotes.length > 0) {
+            await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                failureCategory: 'vault_auth',
+                errorMessage: failureNotes.join('; '),
+                repositoryFullName: targetRepoFullName,
+                credentialId: options.credentialId ?? undefined,
+                contextUser: options.contextUser,
+                provider: options.provider,
+                env: options.env,
+            });
+        }
 
-    return resolveFromEnvironment(options.env ?? process.env, hydrateOpts);
+        return null;
+    } catch (err) {
+        const errorObj = err instanceof Error ? err : new Error(String(err));
+        if (!IsGitHubSyncFailureNotified(errorObj)) {
+            await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+                failureCategory: 'vault_auth',
+                errorMessage: errorObj.message,
+                repositoryFullName: targetRepoFullName,
+                credentialId: options.credentialId ?? undefined,
+                contextUser: options.contextUser,
+                provider: options.provider,
+                env: options.env,
+            });
+            MarkGitHubSyncFailureNotified(errorObj);
+        }
+        throw err;
+    }
 }
 
 /**

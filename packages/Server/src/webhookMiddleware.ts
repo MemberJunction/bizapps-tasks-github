@@ -12,10 +12,15 @@ import {
 } from '@memberjunction/server';
 import { UserCache } from '@memberjunction/sqlserver-dataprovider';
 import {
+    ExtractRepositoryFullNameFromRawWebhookPayload,
+    GitHubSyncNotificationService,
     GitHubTasksLimitsResolver,
     GitHubWebhookService,
     HasConfiguredGitHubWebhookSecret,
+    IsGitHubSyncFailureNotified,
+    MarkGitHubSyncFailureNotified,
     ResolveGitHubWebhookSecret,
+    type GitHubSyncFailureCategory,
 } from '@mj-biz-apps/tasks-github-core';
 
 export const DEFAULT_GITHUB_WEBHOOK_SUBPATH = '/webhooks/github/tasks';
@@ -136,6 +141,45 @@ export async function resolveDefaultWebhookContextUser(
     return UserCache.Instance.GetSystemUser();
 }
 
+async function notifyWebhookFailureBestEffort(params: {
+    failureCategory: GitHubSyncFailureCategory;
+    errorMessage: string;
+    rawPayload: string;
+    eventName: string;
+    deliveryId: string;
+    options: CreateGitHubTasksWebhookHandlerOptions;
+    contextUser?: UserInfo;
+    skipContextUserLookup?: boolean;
+}): Promise<void> {
+    try {
+        let effectiveUser = params.contextUser;
+        if (!effectiveUser && !params.skipContextUserLookup) {
+            try {
+                effectiveUser = params.options.resolveContextUser
+                    ? await params.options.resolveContextUser()
+                    : await resolveDefaultWebhookContextUser(params.options.configuredUserEmail);
+            } catch {
+                effectiveUser = undefined;
+            }
+        }
+        if (!effectiveUser) {
+            return;
+        }
+        await GitHubSyncNotificationService.Instance.NotifySyncFailed({
+            failureCategory: params.failureCategory,
+            errorMessage: params.errorMessage,
+            repositoryFullName: ExtractRepositoryFullNameFromRawWebhookPayload(params.rawPayload),
+            credentialId: params.options.credentialId,
+            eventName: params.eventName || undefined,
+            deliveryId: params.deliveryId || undefined,
+            contextUser: effectiveUser,
+            provider: params.options.provider,
+        });
+    } catch {
+        // Best-effort notification: never disrupt webhook HTTP responses
+    }
+}
+
 /**
  * Creates an Express-compatible HTTP POST handler for GitHub webhooks (`issues`, `pull_request`,
  * `pull_request_review`) with fail-closed `X-Hub-Signature-256` verification.
@@ -195,17 +239,34 @@ export function createGitHubTasksWebhookHandler(
         }
 
         if (!signatureHeader || !signatureHeader.startsWith('sha256=')) {
+            await notifyWebhookFailureBestEffort({
+                failureCategory: 'webhook_verification',
+                errorMessage: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
+                rawPayload,
+                eventName,
+                deliveryId,
+                options,
+            });
             res.status(401).json({ ok: false, error: 'X-Hub-Signature-256 HMAC-SHA256 verification failed' });
             return;
         }
 
         if (immediateSecret && !GitHubWebhookService.Instance.VerifySignature(rawPayload, signatureHeader, immediateSecret)) {
+            await notifyWebhookFailureBestEffort({
+                failureCategory: 'webhook_verification',
+                errorMessage: 'X-Hub-Signature-256 HMAC-SHA256 verification failed',
+                rawPayload,
+                eventName,
+                deliveryId,
+                options,
+            });
             res.status(401).json({ ok: false, error: 'X-Hub-Signature-256 HMAC-SHA256 verification failed' });
             return;
         }
 
+        let contextUser: UserInfo | undefined = undefined;
         try {
-            const contextUser = options.resolveContextUser
+            contextUser = options.resolveContextUser
                 ? await options.resolveContextUser()
                 : await resolveDefaultWebhookContextUser(options.configuredUserEmail);
             if (!contextUser) {
@@ -219,6 +280,18 @@ export function createGitHubTasksWebhookHandler(
                 provider: options.provider,
             }));
             if (!secret || !GitHubWebhookService.Instance.VerifySignature(rawPayload, signatureHeader, secret)) {
+                const reason = !secret
+                    ? 'Webhook secret is not configured; refusing unverified delivery (fail-closed)'
+                    : 'X-Hub-Signature-256 HMAC-SHA256 verification failed';
+                await notifyWebhookFailureBestEffort({
+                    failureCategory: 'webhook_verification',
+                    errorMessage: reason,
+                    rawPayload,
+                    eventName,
+                    deliveryId,
+                    options,
+                    contextUser,
+                });
                 res.status(401).json({ ok: false, error: 'X-Hub-Signature-256 HMAC-SHA256 verification failed' });
                 return;
             }
@@ -249,7 +322,21 @@ export function createGitHubTasksWebhookHandler(
                 taskId: outcome.syncResult?.taskId ?? null,
             });
         } catch (err) {
-            LogError(err instanceof Error ? err : new Error(String(err)));
+            const errorObj = err instanceof Error ? err : new Error(String(err));
+            LogError(errorObj);
+            if (!IsGitHubSyncFailureNotified(errorObj)) {
+                await notifyWebhookFailureBestEffort({
+                    failureCategory: 'sync_failed',
+                    errorMessage: errorObj.message,
+                    rawPayload,
+                    eventName,
+                    deliveryId,
+                    options,
+                    contextUser,
+                    skipContextUserLookup: true,
+                });
+                MarkGitHubSyncFailureNotified(errorObj);
+            }
             res.status(500).json({
                 ok: false,
                 error: 'Internal webhook processing error',
