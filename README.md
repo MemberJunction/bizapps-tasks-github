@@ -283,6 +283,7 @@ pnpm run screenshots:refresh
 
 ### Further Documentation
 
+- **[Notifications & Unified Inbox Guide](./docs/NOTIFICATIONS.md)** — `Tasks GitHub: Sync Failed` metadata, Vault/sync/webhook failure triggers, admin recipient resolution, deduplication rules, and Unified Inbox verification
 - **[Built-In Views Guide](./docs/BUILT_IN_VIEWS.md)** — Catalog of 3 out-of-the-box Kanban, Review/CI Console, and Repository Portfolio views with stable deep links & admin governance
 - **[More Cheese / ICF Showcase Guide](./docs/SHOWCASE_GUIDE.md)** — Full functional walkthrough, personas, security/ownership model, and live test matrix
 - **[README Screenshot Refresh Playbook](./docs/README_SCREENSHOTS_PLAYBOOK.md)** — Deterministic capture checklist & reusable agent skill (`.claude/skills/refresh-readme-screenshots/SKILL.md`)
